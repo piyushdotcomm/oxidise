@@ -1,0 +1,4 @@
+target/
+.oxidise/
+ruby/*.so
+ruby/*.bundle

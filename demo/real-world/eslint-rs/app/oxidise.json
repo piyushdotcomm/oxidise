@@ -1,0 +1,6 @@
+{
+  "schema": "oxidise/front-door@1",
+  "name": "eslint",
+  "commands": [],
+  "units": []
+}

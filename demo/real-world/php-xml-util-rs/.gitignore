@@ -1,0 +1,7 @@
+target/
+.oxidise/
+ruby/*.so
+ruby/*.bundle
+php/*.so
+php/*.dylib
+php/*.dll
