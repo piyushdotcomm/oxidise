@@ -39,11 +39,11 @@ oxidise doctor          # ตรวจรันไทม์ที่โค้ด
 หรือติดตั้งด้วยตัวจัดการแพ็กเกจ (ไฟล์ `.deb` แนบมากับทุก รีลีส ดูเพิ่มเติมที่ [การติดตั้ง](install.md#package-managers)):
 
 ```sh
-brew install Team-Chappal/tap/oxidise                              # macOS, Linux
-scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
-scoop install team-chappal/oxidise
+brew install piyushdotcomm/tap/oxidise                              # macOS, Linux
+scoop bucket add piyushdotcomm https://github.com/piyushdotcomm/scoop-bucket  # Windows
+scoop install piyushdotcomm/oxidise
 sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
-nix run github:Team-Chappal/oxidise                                # Nix
+nix run github:piyushdotcomm/oxidise                                # Nix
 ```
 
 > [!WARNING]
@@ -91,7 +91,7 @@ nix run github:Team-Chappal/oxidise                                # Nix
 
 **โมเดลราคาถูกสำหรับแผน โมเดลเก่งสำหรับการพอร์ต** แผนไม่ต้องใช้โมเดล สำหรับการพอร์ต ส่งคำสั่งเอเจนต์อะไรก็ได้: `oxidise go --agent "claude --model <model>" -- <workload>`
 
-**เอเจนต์** `oxidise setup` เพิ่มเข้าไปใน Claude Code, Codex, Cursor, Gemini CLI และ OpenCode ไคลเอนต์ MCP อื่นใดก็รัน `oxidise mcp` ได้ และสกิลยังติดตั้งแยกได้ด้วย `npx skills add Team-Chappal/oxidise` (ดู[การติดตั้ง](install.md))
+**เอเจนต์** `oxidise setup` เพิ่มเข้าไปใน Claude Code, Codex, Cursor, Gemini CLI และ OpenCode ไคลเอนต์ MCP อื่นใดก็รัน `oxidise mcp` ได้ และสกิลยังติดตั้งแยกได้ด้วย `npx skills add piyushdotcomm/oxidise` (ดู[การติดตั้ง](install.md))
 
 ## Shopify ทำอย่างไร
 

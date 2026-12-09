@@ -39,11 +39,11 @@ oxidise doctor          # محیط‌های اجرایی موردنیاز نسخ
 یا با یک مدیر بسته (فایل `.deb` به هر انتشار پیوست است؛ جزئیات در [نصب](install.md#package-managers)):
 
 ```sh
-brew install Team-Chappal/tap/oxidise                              # macOS, Linux
-scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
-scoop install team-chappal/oxidise
+brew install piyushdotcomm/tap/oxidise                              # macOS, Linux
+scoop bucket add piyushdotcomm https://github.com/piyushdotcomm/scoop-bucket  # Windows
+scoop install piyushdotcomm/oxidise
 sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
-nix run github:Team-Chappal/oxidise                                # Nix
+nix run github:piyushdotcomm/oxidise                                # Nix
 ```
 
 > [!WARNING]
@@ -90,7 +90,7 @@ nix run github:Team-Chappal/oxidise                                # Nix
 
 **مدل ارزان برای برنامه، مدل قوی برای پورت.** برنامه به مدل نیازی ندارد. برای پورت، هر دستور ایجنتی را بدهید: `oxidise go --agent "claude --model <model>" -- <workload>`.
 
-**ایجنت‌ها.** `oxidise setup` آن را به Claude Code، Codex، Cursor، Gemini CLI و OpenCode اضافه می‌کند. هر کلاینت MCP دیگری می‌تواند `oxidise mcp` را اجرا کند، و اسکیل هم به‌تنهایی با `npx skills add Team-Chappal/oxidise` نصب می‌شود ([نصب](install.md) را ببینید).
+**ایجنت‌ها.** `oxidise setup` آن را به Claude Code، Codex، Cursor، Gemini CLI و OpenCode اضافه می‌کند. هر کلاینت MCP دیگری می‌تواند `oxidise mcp` را اجرا کند، و اسکیل هم به‌تنهایی با `npx skills add piyushdotcomm/oxidise` نصب می‌شود ([نصب](install.md) را ببینید).
 
 ## Shopify چطور این کار را کرد
 

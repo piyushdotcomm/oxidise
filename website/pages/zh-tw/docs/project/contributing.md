@@ -36,7 +36,7 @@ description: 環境設定、測試放在哪裡、如何新增 crate 對應或語
 | wasm 橋接 | `rustup target add wasm32-unknown-unknown` 與對應版本的 `wasm-bindgen-cli` |
 
 ```sh
-git clone https://github.com/Team-Chappal/oxidise
+git clone https://github.com/piyushdotcomm/oxidise
 cd oxidise
 git config core.hooksPath .githooks
 cargo test

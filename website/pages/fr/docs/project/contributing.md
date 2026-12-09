@@ -36,7 +36,7 @@ ignorent une partie dont le runtime est absent, donc installez ceux que vous tou
 | bridges wasm | `rustup target add wasm32-unknown-unknown` et le `wasm-bindgen-cli` correspondant |
 
 ```sh
-git clone https://github.com/Team-Chappal/oxidise
+git clone https://github.com/piyushdotcomm/oxidise
 cd oxidise
 git config core.hooksPath .githooks
 cargo test

@@ -36,7 +36,7 @@ runtime-y ýok bölegi geçip gidýär, şonuň üçin degýän dilleriňiziňki
 | wasm bridge-leri | `rustup target add wasm32-unknown-unknown` we laýyk `wasm-bindgen-cli` |
 
 ```sh
-git clone https://github.com/Team-Chappal/oxidise
+git clone https://github.com/piyushdotcomm/oxidise
 cd oxidise
 git config core.hooksPath .githooks
 cargo test

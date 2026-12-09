@@ -5,7 +5,7 @@ set -eu
 
 version=$1
 sums=$2
-base="https://github.com/Team-Chappal/oxidise/releases/download/v$version"
+base="https://github.com/piyushdotcomm/oxidise/releases/download/v$version"
 
 sha() {
   file="oxidise-v$version-$1.tar.gz"

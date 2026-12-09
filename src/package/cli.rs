@@ -715,7 +715,7 @@ fn readme(
     format!(
         "# {name}\n\n\
          [{orig}](https://www.npmjs.com/package/{orig}) {version} behind a Rust front door, made with \
-         [oxidise](https://github.com/Team-Chappal/oxidise). Each run of `{bin}` goes to \
+         [oxidise](https://github.com/piyushdotcomm/oxidise). Each run of `{bin}` goes to \
          the Rust port when it covers the arguments and the input ({units}), and to {orig} \
          {version} otherwise. {orig} {version} is a dependency of this package, so what falls back \
          runs the version {orig} {version} the cases were checked against; the Rust binary \

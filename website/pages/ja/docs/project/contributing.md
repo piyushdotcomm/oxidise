@@ -36,7 +36,7 @@ Rust（stable、1.97 以降）が必要です。テストは各部分が扱う�
 | wasm ブリッジ | `rustup target add wasm32-unknown-unknown` と、対応するバージョンの `wasm-bindgen-cli` |
 
 ```sh
-git clone https://github.com/Team-Chappal/oxidise
+git clone https://github.com/piyushdotcomm/oxidise
 cd oxidise
 git config core.hooksPath .githooks
 cargo test

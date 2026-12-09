@@ -25,7 +25,7 @@ npm встановлює той самий бінарник, для проєкт
 Готові бінарники для macOS, Linux і Windows додано до кожного релізу на GitHub. У Claude Code його також можна встановити як плагін (сервер MCP і навичка; CLI має бути у вашому `PATH`):
 
 ```text
-/plugin marketplace add Team-Chappal/oxidise
+/plugin marketplace add piyushdotcomm/oxidise
 /plugin install oxidise@oxidise
 ```
 

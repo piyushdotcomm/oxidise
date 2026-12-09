@@ -25,7 +25,7 @@ npm은 JavaScript 프로젝트를 위해 동일한 바이너리를 설치합니�
 macOS, Linux, Windows용 사전 빌드 바이너리는 각 GitHub 릴리스에 첨부되어 있습니다. Claude Code에서는 플러그인(MCP 서버와 스킬 포함, CLI는 `PATH`에 있어야 함)으로도 설치할 수 있습니다:
 
 ```text
-/plugin marketplace add Team-Chappal/oxidise
+/plugin marketplace add piyushdotcomm/oxidise
 /plugin install oxidise@oxidise
 ```
 

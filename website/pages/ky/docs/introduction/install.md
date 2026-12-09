@@ -25,7 +25,7 @@ npm JavaScript долбоорлору үчүн ошол эле бинардык 
 macOS, Linux жана Windows үчүн даяр бинардык файлдар ар бир GitHub release барагына тиркелген. Claude Code ичинде аны плагин катары да орнотсоңуз болот (MCP сервер жана skill; CLI сиздин `PATH` ичинде болушу керек):
 
 ```text
-/plugin marketplace add Team-Chappal/oxidise
+/plugin marketplace add piyushdotcomm/oxidise
 /plugin install oxidise@oxidise
 ```
 

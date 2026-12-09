@@ -41,7 +41,7 @@ MCP sunucusunu bunun yerine tek bir projeye elle eklemek için:
 ## Claude Code plugin'i
 
 ```text
-/plugin marketplace add Team-Chappal/oxidise
+/plugin marketplace add piyushdotcomm/oxidise
 /plugin install oxidise@oxidise
 ```
 

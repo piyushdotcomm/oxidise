@@ -25,7 +25,7 @@ JavaScript projects-க்கு npm அதே binary-ஐ install பண்ண�
 macOS, Linux மற்றும் Windows-க்கான prebuilt binaries ஒவ்வொரு GitHub release-லயும் இணைக்கப்பட்டிருக்கு. Claude Code-ல இதை ஒரு plugin-ஆவும் install பண்ணலாம் (MCP server மற்றும் skill கிடைக்கும்; CLI உங்க `PATH`-ல இருக்கணும்):
 
 ```text
-/plugin marketplace add Team-Chappal/oxidise
+/plugin marketplace add piyushdotcomm/oxidise
 /plugin install oxidise@oxidise
 ```
 

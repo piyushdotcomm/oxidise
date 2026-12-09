@@ -45,7 +45,7 @@ release tag that has the crate (5.2.0 does not):
 
 ```toml
 [dependencies]
-js-compat = { git = "https://github.com/Team-Chappal/oxidise", tag = "vX.Y.Z" }
+js-compat = { git = "https://github.com/piyushdotcomm/oxidise", tag = "vX.Y.Z" }
 ```
 
 `gate` reads a path dependency like the port itself (the same `runtime` checks over its `src/`)

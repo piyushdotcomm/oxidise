@@ -37,11 +37,11 @@ oxidise doctor          # asyl programmaňyza gerek bolan işleýiş gurşawlary
 Ýa-da paket dolandyryjy bilen (`.deb` her relize goşulýar; jikme-jik: [gurnamak](install.md#package-managers)):
 
 ```sh
-brew install Team-Chappal/tap/oxidise                              # macOS, Linux
-scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
-scoop install team-chappal/oxidise
+brew install piyushdotcomm/tap/oxidise                              # macOS, Linux
+scoop bucket add piyushdotcomm https://github.com/piyushdotcomm/scoop-bucket  # Windows
+scoop install piyushdotcomm/oxidise
 sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
-nix run github:Team-Chappal/oxidise                                # Nix
+nix run github:piyushdotcomm/oxidise                                # Nix
 ```
 
 > [!WARNING]
@@ -89,7 +89,7 @@ nix run github:Team-Chappal/oxidise                                # Nix
 
 **Meýilnama üçin arzan model, port üçin güýçli model.** Meýilnama model gerek däl. Port üçin islendik agent buýrugyny beriň: `oxidise go --agent "claude --model <model>" -- <workload>`.
 
-**Agentler.** `oxidise setup` ony Claude Code, Codex, Cursor, Gemini CLI we OpenCode-a goşýar. Islendik beýleki MCP müşderisi `oxidise mcp` işledip biler, skill bolsa `npx skills add Team-Chappal/oxidise` arkaly aýratyn hem gurnalýar ([gurnamak](install.md) bölümine serediň).
+**Agentler.** `oxidise setup` ony Claude Code, Codex, Cursor, Gemini CLI we OpenCode-a goşýar. Islendik beýleki MCP müşderisi `oxidise mcp` işledip biler, skill bolsa `npx skills add piyushdotcomm/oxidise` arkaly aýratyn hem gurnalýar ([gurnamak](install.md) bölümine serediň).
 
 ## Shopify muny nähili etdi
 

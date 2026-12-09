@@ -171,7 +171,7 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
-          if curl -sf -A "oxidise-release (github.com/Team-Chappal/oxidise)" \
+          if curl -sf -A "oxidise-release (github.com/piyushdotcomm/oxidise)" \
               "https://crates.io/api/v1/crates/oxidise/$version" > /dev/null; then
             echo "oxidise $version is already on crates.io"
           else

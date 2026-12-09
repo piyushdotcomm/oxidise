@@ -37,11 +37,11 @@ oxidise doctor          # kiểm tra các runtime mà bản gốc cần, kèm c�
 Hoặc dùng trình quản lý gói (tệp `.deb` có trong mỗi bản phát hành; xem thêm ở [cài đặt](install.md#package-managers)):
 
 ```sh
-brew install Team-Chappal/tap/oxidise                              # macOS, Linux
-scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
-scoop install team-chappal/oxidise
+brew install piyushdotcomm/tap/oxidise                              # macOS, Linux
+scoop bucket add piyushdotcomm https://github.com/piyushdotcomm/scoop-bucket  # Windows
+scoop install piyushdotcomm/oxidise
 sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
-nix run github:Team-Chappal/oxidise                                # Nix
+nix run github:piyushdotcomm/oxidise                                # Nix
 ```
 
 > [!WARNING]
@@ -89,7 +89,7 @@ nix run github:Team-Chappal/oxidise                                # Nix
 
 **Model rẻ cho kế hoạch, model mạnh cho bản port.** Kế hoạch không cần model. Cho bản port, truyền bất kỳ lệnh agent nào: `oxidise go --agent "claude --model <model>" -- <workload>`.
 
-**Agent.** `oxidise setup` thêm nó vào Claude Code, Codex, Cursor, Gemini CLI và OpenCode. Bất kỳ client MCP nào khác cũng có thể chạy `oxidise mcp`, và skill cũng có thể cài riêng bằng `npx skills add Team-Chappal/oxidise` (xem [cài đặt](install.md)).
+**Agent.** `oxidise setup` thêm nó vào Claude Code, Codex, Cursor, Gemini CLI và OpenCode. Bất kỳ client MCP nào khác cũng có thể chạy `oxidise mcp`, và skill cũng có thể cài riêng bằng `npx skills add piyushdotcomm/oxidise` (xem [cài đặt](install.md)).
 
 ## Shopify đã làm thế nào
 

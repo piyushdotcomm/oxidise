@@ -44,7 +44,7 @@ The workflow skill (`skills/oxidise/SKILL.md`) tells the agent how to run the lo
 ## Claude Code plugin
 
 ```text
-/plugin marketplace add Team-Chappal/oxidise
+/plugin marketplace add piyushdotcomm/oxidise
 /plugin install oxidise@oxidise
 ```
 

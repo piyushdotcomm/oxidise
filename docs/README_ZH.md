@@ -51,11 +51,11 @@ oxidise doctor          # 检查原始代码需要的运行时，并给出每一
 或者用包管理器安装（`.deb` 附在每个发布版本中；详见[安装](install.md#package-managers)）：
 
 ```sh
-brew install Team-Chappal/tap/oxidise                              # macOS, Linux
-scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
-scoop install team-chappal/oxidise
+brew install piyushdotcomm/tap/oxidise                              # macOS, Linux
+scoop bucket add piyushdotcomm https://github.com/piyushdotcomm/scoop-bucket  # Windows
+scoop install piyushdotcomm/oxidise
 sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
-nix run github:Team-Chappal/oxidise                                # Nix
+nix run github:piyushdotcomm/oxidise                                # Nix
 ```
 
 > [!WARNING]
@@ -128,7 +128,7 @@ Rust 并不自动更快。一个小函数如果每次都要跨桥接调用一次
 
 **计划用便宜的模型，移植用强的模型。** 计划不需要模型。移植时，传入任意代理命令：`oxidise go --agent "claude --model <model>" -- <workload>`。
 
-**代理。** `oxidise setup` 会把它加到 Claude Code、Codex、Cursor、Gemini CLI 和 OpenCode 中。其他 MCP 客户端可以运行 `oxidise mcp`，这个 skill 也可以用 `npx skills add Team-Chappal/oxidise` 单独安装（见[安装](install.md)）。
+**代理。** `oxidise setup` 会把它加到 Claude Code、Codex、Cursor、Gemini CLI 和 OpenCode 中。其他 MCP 客户端可以运行 `oxidise mcp`，这个 skill 也可以用 `npx skills add piyushdotcomm/oxidise` 单独安装（见[安装](install.md)）。
 
 ## Shopify 是怎么做的
 

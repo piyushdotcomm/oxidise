@@ -580,7 +580,7 @@ pub fn svg(card: &Card) -> String {
 <text x="600" y="460" font-size="28" fill="#1a1a1a" text-anchor="middle">{headline}: <tspan font-weight="700" fill="#e8561a">{speed}</tspan></text>
 <text x="600" y="500" font-size="18" fill="#777777" text-anchor="middle">Fallback to the original: {fallback} of cases · call included · {machine}</text>
 <text x="600" y="528" font-size="16" fill="#b45309" text-anchor="middle">{loosened}</text>
-<text x="600" y="556" font-size="17" fill="#888888" text-anchor="middle">github.com/Team-Chappal/oxidise</text>
+<text x="600" y="556" font-size="17" fill="#888888" text-anchor="middle">github.com/piyushdotcomm/oxidise</text>
 </g>
 </svg>
 "##,

@@ -41,7 +41,7 @@ Le skill de workflow (`skills/oxidise/SKILL.md`) indique à l'agent comment dér
 ## Plugin Claude Code
 
 ```text
-/plugin marketplace add Team-Chappal/oxidise
+/plugin marketplace add piyushdotcomm/oxidise
 /plugin install oxidise@oxidise
 ```
 

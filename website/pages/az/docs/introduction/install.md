@@ -25,7 +25,7 @@ npm JavaScript layihələri üçün eyni binary-ni quraşdırır.
 macOS, Linux və Windows üçün hazır binary fayllar hər GitHub release-ə əlavə olunub. Claude Code-da onu plugin kimi də quraşdıra bilərsiniz (MCP server və skill; CLI `PATH`-da olmalıdır):
 
 ```text
-/plugin marketplace add Team-Chappal/oxidise
+/plugin marketplace add piyushdotcomm/oxidise
 /plugin install oxidise@oxidise
 ```
 

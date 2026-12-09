@@ -41,7 +41,7 @@ Workflow skill (`skills/oxidise/SKILL.md`) агентке циклди кант�
 ## Claude Code плагини
 
 ```text
-/plugin marketplace add Team-Chappal/oxidise
+/plugin marketplace add piyushdotcomm/oxidise
 /plugin install oxidise@oxidise
 ```
 

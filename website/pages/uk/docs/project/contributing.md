@@ -36,7 +36,7 @@ description: Налаштування, куди класти тести, як д
 | wasm-мости | `rustup target add wasm32-unknown-unknown` і відповідний `wasm-bindgen-cli` |
 
 ```sh
-git clone https://github.com/Team-Chappal/oxidise
+git clone https://github.com/piyushdotcomm/oxidise
 cd oxidise
 git config core.hooksPath .githooks
 cargo test

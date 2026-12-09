@@ -25,7 +25,7 @@ npm JavaScript проектлары өчен шул ук бинар файлны
 macOS, Linux һәм Windows өчен әзер бинар файллар һәр GitHub релизына беркетелгән. Claude Code'та аны плагин итеп тә урнаштырып була (MCP сервер һәм skill; CLI сезнең `PATH` эчендә булырга тиеш):
 
 ```text
-/plugin marketplace add Team-Chappal/oxidise
+/plugin marketplace add piyushdotcomm/oxidise
 /plugin install oxidise@oxidise
 ```
 

@@ -37,11 +37,11 @@ oxidise doctor          # 檢查原始程式需要的執行環境，並附上每
 或者用套件管理器安裝（`.deb` 附在每個版本發佈中；詳見[安裝](install.md#package-managers)）：
 
 ```sh
-brew install Team-Chappal/tap/oxidise                              # macOS, Linux
-scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
-scoop install team-chappal/oxidise
+brew install piyushdotcomm/tap/oxidise                              # macOS, Linux
+scoop bucket add piyushdotcomm https://github.com/piyushdotcomm/scoop-bucket  # Windows
+scoop install piyushdotcomm/oxidise
 sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
-nix run github:Team-Chappal/oxidise                                # Nix
+nix run github:piyushdotcomm/oxidise                                # Nix
 ```
 
 > [!WARNING]
@@ -89,7 +89,7 @@ nix run github:Team-Chappal/oxidise                                # Nix
 
 **計畫用便宜的模型，移植用強的模型。** 計畫不需要模型。移植時，傳入任何代理指令：`oxidise go --agent "claude --model <model>" -- <workload>`。
 
-**代理。** `oxidise setup` 會把它加到 Claude Code、Codex、Cursor、Gemini CLI 和 OpenCode 中。其他 MCP 用戶端可以執行 `oxidise mcp`，這個 skill 也可以用 `npx skills add Team-Chappal/oxidise` 單獨安裝（見[安裝](install.md)）。
+**代理。** `oxidise setup` 會把它加到 Claude Code、Codex、Cursor、Gemini CLI 和 OpenCode 中。其他 MCP 用戶端可以執行 `oxidise mcp`，這個 skill 也可以用 `npx skills add piyushdotcomm/oxidise` 單獨安裝（見[安裝](install.md)）。
 
 ## Shopify 是怎麼做的
 

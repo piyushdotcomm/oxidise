@@ -36,7 +36,7 @@ runtime'ı eksik olan parçayı atlar, bu yüzden dokunduğunuz dillerinkini kur
 | wasm köprüleri | `rustup target add wasm32-unknown-unknown` ve buna uyan `wasm-bindgen-cli` |
 
 ```sh
-git clone https://github.com/Team-Chappal/oxidise
+git clone https://github.com/piyushdotcomm/oxidise
 cd oxidise
 git config core.hooksPath .githooks
 cargo test

@@ -6,7 +6,7 @@ rust-version = "1.97"
 publish = false
 license = "MIT"
 description = "JS semantics for Rust ports of TypeScript and JavaScript: a V8-exact regex engine, UTF-16 strings, Number and BigInt, Date with ICU's time zones, JS error kinds, and the JSON markers of oxidise's bindings"
-repository = "https://github.com/Team-Chappal/oxidise"
+repository = "https://github.com/piyushdotcomm/oxidise"
 
 [dependencies]
 num-bigint = "0.4"

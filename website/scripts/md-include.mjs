@@ -3,7 +3,7 @@ import { join, posix, resolve } from 'node:path'
 
 export const WEBSITE_ROOT = resolve(import.meta.dirname, '..')
 export const REPO_ROOT = resolve(WEBSITE_ROOT, '..')
-const REPO_URL = 'https://github.com/Team-Chappal/oxidise'
+const REPO_URL = 'https://github.com/piyushdotcomm/oxidise'
 const INCLUDE_RE = /^<!--\s*include:\s*(\S+)\s*-->\s*$/gm
 
 const LINK_MAP = {

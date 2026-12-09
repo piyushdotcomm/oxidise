@@ -37,11 +37,11 @@ oxidise doctor          # 원본에 필요한 런타임을 점검하고, 각각�
 또는 패키지 관리자로 설치하세요 (`.deb`는 각 릴리스에 첨부되어 있습니다. 자세한 내용: [설치](install.md#package-managers)):
 
 ```sh
-brew install Team-Chappal/tap/oxidise                              # macOS, Linux
-scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
-scoop install team-chappal/oxidise
+brew install piyushdotcomm/tap/oxidise                              # macOS, Linux
+scoop bucket add piyushdotcomm https://github.com/piyushdotcomm/scoop-bucket  # Windows
+scoop install piyushdotcomm/oxidise
 sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
-nix run github:Team-Chappal/oxidise                                # Nix
+nix run github:piyushdotcomm/oxidise                                # Nix
 ```
 
 > [!WARNING]
@@ -89,7 +89,7 @@ nix run github:Team-Chappal/oxidise                                # Nix
 
 **계획에는 저렴한 모델, 포팅에는 강한 모델.** 계획에는 모델이 필요 없습니다. 포팅에는 아무 에이전트 명령이나 넘기세요: `oxidise go --agent "claude --model <model>" -- <workload>`.
 
-**에이전트.** `oxidise setup`은 Claude Code, Codex, Cursor, Gemini CLI, OpenCode에 추가합니다. 다른 MCP 클라이언트는 `oxidise mcp`를 실행할 수 있고, 스킬은 `npx skills add Team-Chappal/oxidise`로 따로 설치할 수도 있습니다([설치](install.md) 참고).
+**에이전트.** `oxidise setup`은 Claude Code, Codex, Cursor, Gemini CLI, OpenCode에 추가합니다. 다른 MCP 클라이언트는 `oxidise mcp`를 실행할 수 있고, 스킬은 `npx skills add piyushdotcomm/oxidise`로 따로 설치할 수도 있습니다([설치](install.md) 참고).
 
 ## Shopify는 어떻게 했나
 

@@ -39,11 +39,11 @@ oxidise doctor          # memeriksa runtime yang dibutuhkan versi asli Anda, bes
 Atau dengan manajer paket (`.deb` tersedia di setiap rilis; selengkapnya di [instalasi](install.md#package-managers)):
 
 ```sh
-brew install Team-Chappal/tap/oxidise                              # macOS, Linux
-scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
-scoop install team-chappal/oxidise
+brew install piyushdotcomm/tap/oxidise                              # macOS, Linux
+scoop bucket add piyushdotcomm https://github.com/piyushdotcomm/scoop-bucket  # Windows
+scoop install piyushdotcomm/oxidise
 sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
-nix run github:Team-Chappal/oxidise                                # Nix
+nix run github:piyushdotcomm/oxidise                                # Nix
 ```
 
 > [!WARNING]
@@ -91,7 +91,7 @@ nix run github:Team-Chappal/oxidise                                # Nix
 
 **Model murah untuk rencana, model kuat untuk port.** Rencana tidak butuh model. Untuk port, berikan perintah agen apa pun: `oxidise go --agent "claude --model <model>" -- <workload>`.
 
-**Agen.** `oxidise setup` menambahkannya ke Claude Code, Codex, Cursor, Gemini CLI, dan OpenCode. Klien MCP lain bisa menjalankan `oxidise mcp`, dan skill-nya juga bisa dipasang sendiri dengan `npx skills add Team-Chappal/oxidise` (lihat [instalasi](install.md)).
+**Agen.** `oxidise setup` menambahkannya ke Claude Code, Codex, Cursor, Gemini CLI, dan OpenCode. Klien MCP lain bisa menjalankan `oxidise mcp`, dan skill-nya juga bisa dipasang sendiri dengan `npx skills add piyushdotcomm/oxidise` (lihat [instalasi](install.md)).
 
 ## Bagaimana Shopify melakukannya
 

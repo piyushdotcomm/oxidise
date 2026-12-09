@@ -41,7 +41,7 @@ Bunun əvəzinə MCP serveri bir layihəyə əllə əlavə etmək üçün:
 ## Claude Code plugin-i
 
 ```text
-/plugin marketplace add Team-Chappal/oxidise
+/plugin marketplace add piyushdotcomm/oxidise
 /plugin install oxidise@oxidise
 ```
 

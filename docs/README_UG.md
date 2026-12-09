@@ -39,11 +39,11 @@ oxidise doctor          # ئەسلىي پروگراممىڭىزغا كېرەكل
 Or with a package manager (the `.deb` is attached to each release; more in [ئورنىتىش](install.md#package-managers)):
 
 ```sh
-brew install Team-Chappal/tap/oxidise                              # macOS, Linux
-scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
-scoop install team-chappal/oxidise
+brew install piyushdotcomm/tap/oxidise                              # macOS, Linux
+scoop bucket add piyushdotcomm https://github.com/piyushdotcomm/scoop-bucket  # Windows
+scoop install piyushdotcomm/oxidise
 sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
-nix run github:Team-Chappal/oxidise                                # Nix
+nix run github:piyushdotcomm/oxidise                                # Nix
 ```
 
 > [!WARNING]
@@ -90,7 +90,7 @@ nix run github:Team-Chappal/oxidise                                # Nix
 
 **پىلان ئۈچۈن ئەرزان مودېل، كۆچۈرۈش ئۈچۈن كۈچلۈك مودېل.** پىلانغا مودېل كېرەك ئەمەس. كۆچۈرۈش ئۈچۈن خالىغان ۋاكالەتچى بۇيرۇقىنى بېرىڭ: `oxidise go --agent "claude --model <model>" -- <workload>`.
 
-**ۋاكالەتچىلەر.** `oxidise setup` ئۇنى Claude Code، Codex، Cursor، Gemini CLI ۋە OpenCode غا قوشىدۇ. باشقا ھەر قانداق MCP خېرىدارى `oxidise mcp` نى ئىجرا قىلالايدۇ، skill نى يەنە `npx skills add Team-Chappal/oxidise` ئارقىلىق ئايرىم ئورناتقىلى بولىدۇ ([ئورنىتىش](install.md) غا قاراڭ).
+**ۋاكالەتچىلەر.** `oxidise setup` ئۇنى Claude Code، Codex، Cursor، Gemini CLI ۋە OpenCode غا قوشىدۇ. باشقا ھەر قانداق MCP خېرىدارى `oxidise mcp` نى ئىجرا قىلالايدۇ، skill نى يەنە `npx skills add piyushdotcomm/oxidise` ئارقىلىق ئايرىم ئورناتقىلى بولىدۇ ([ئورنىتىش](install.md) غا قاراڭ).
 
 ## Shopify بۇنى قانداق قىلدى
 

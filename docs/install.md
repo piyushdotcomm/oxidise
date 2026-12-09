@@ -79,12 +79,12 @@ The repository is a Claude Code plugin marketplace (`.claude-plugin/marketplace.
 carries the skill and the MCP server:
 
 ```sh
-claude plugin marketplace add Team-Chappal/oxidise
+claude plugin marketplace add piyushdotcomm/oxidise
 claude plugin install oxidise@oxidise
 ```
 
 The same MCP server and skill ship as a Codex plugin from `.agents/plugins/marketplace.json`
-(`codex plugin marketplace add Team-Chappal/oxidise`, then
+(`codex plugin marketplace add piyushdotcomm/oxidise`, then
 `codex plugin add oxidise@oxidise`).
 
 ### The skill alone
@@ -93,8 +93,8 @@ The [skills CLI](https://github.com/vercel-labs/skills) finds the skill in this 
 `skills/` folder and copies the whole folder, `languages/` included:
 
 ```sh
-npx skills add Team-Chappal/oxidise                    # into this project, for the agents it detects
-npx skills add Team-Chappal/oxidise -g -a claude-code   # into ~/.claude/skills/, for one agent
+npx skills add piyushdotcomm/oxidise                    # into this project, for the agents it detects
+npx skills add piyushdotcomm/oxidise -g -a claude-code   # into ~/.claude/skills/, for one agent
 ```
 
 Or copy [`skills/oxidise/`](../skills/oxidise) yourself, as a whole folder named
@@ -153,7 +153,7 @@ installed there. Install it in the environment's setup script, which runs before
 starts:
 
 ```sh
-git clone https://github.com/Team-Chappal/oxidise.git oxidise && cargo install --path oxidise --locked   # a few minutes
+git clone https://github.com/piyushdotcomm/oxidise.git oxidise && cargo install --path oxidise --locked   # a few minutes
 ```
 
 `oxidise doctor` then lists the runtimes the port needs that the container lacks.
@@ -167,7 +167,7 @@ works once the repository is published on GitHub:
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: Team-Chappal/oxidise@main
+- uses: piyushdotcomm/oxidise@main
   with:
     crates: |
       rust/parse-rs

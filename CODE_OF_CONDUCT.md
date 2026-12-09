@@ -29,7 +29,7 @@ someone represents the project elsewhere.
 
 ## Enforcement
 
-Report unacceptable behavior to the maintainer, [@oxidise](https://github.com/Team-Chappal),
+Report unacceptable behavior to the maintainer, [@oxidise](https://github.com/piyushdotcomm),
 through GitHub. For something you'd rather not post in public, use
 Report a vulnerability and
 say it's a conduct report, or email [hello@oxidise.dev](mailto:hello@oxidise.dev). Every report is reviewed, and the reporter's privacy is respected.

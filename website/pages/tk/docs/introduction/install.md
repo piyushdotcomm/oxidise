@@ -25,7 +25,7 @@ npm JavaScript taslamalary üçin şol bir binar faýly gurnaýar.
 macOS, Linux we Windows üçin taýýar binar faýllar her GitHub release sahypasyna goşulan. Claude Code-da ony plugin hökmünde hem gurnap bilersiňiz (MCP serwer we skill; CLI siziň `PATH` içiňizde bolmaly):
 
 ```text
-/plugin marketplace add Team-Chappal/oxidise
+/plugin marketplace add piyushdotcomm/oxidise
 /plugin install oxidise@oxidise
 ```
 

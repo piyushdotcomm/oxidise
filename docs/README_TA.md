@@ -37,11 +37,11 @@ oxidise doctor          # உங்க original code-க்குத் தே�
 இல்லன்னா ஒரு package manager மூலம் install பண்ணுங்க (`.deb` ஒவ்வொரு release-லயும் இருக்கு; மேலும் [install](install.md#package-managers)-ல பாருங்க):
 
 ```sh
-brew install Team-Chappal/tap/oxidise                              # macOS, Linux
-scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
-scoop install team-chappal/oxidise
+brew install piyushdotcomm/tap/oxidise                              # macOS, Linux
+scoop bucket add piyushdotcomm https://github.com/piyushdotcomm/scoop-bucket  # Windows
+scoop install piyushdotcomm/oxidise
 sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
-nix run github:Team-Chappal/oxidise                                # Nix
+nix run github:piyushdotcomm/oxidise                                # Nix
 ```
 
 > [!WARNING]
@@ -89,7 +89,7 @@ nix run github:Team-Chappal/oxidise                                # Nix
 
 **Plan-க்கு cheap model, port-க்கு strong model.** Plan-க்கு எந்த model-உம் தேவையில்ல. Port-க்கு எந்த agent command வேணாலும் pass பண்ணலாம்: `oxidise go --agent "claude --model <model>" -- <workload>`.
 
-**Agents.** `oxidise setup` Claude Code, Codex, Cursor, Gemini CLI மற்றும் OpenCode-ல இதை சேர்க்கும். வேற எந்த MCP client-உம் `oxidise mcp` run பண்ணலாம்; `npx skills add Team-Chappal/oxidise` வழியா skill-ஐ தனியாவும் install பண்ணலாம் ([install](install.md) பாருங்க).
+**Agents.** `oxidise setup` Claude Code, Codex, Cursor, Gemini CLI மற்றும் OpenCode-ல இதை சேர்க்கும். வேற எந்த MCP client-உம் `oxidise mcp` run பண்ணலாம்; `npx skills add piyushdotcomm/oxidise` வழியா skill-ஐ தனியாவும் install பண்ணலாம் ([install](install.md) பாருங்க).
 
 ## Shopify இதை எப்படி செஞ்சாங்க
 

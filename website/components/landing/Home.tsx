@@ -116,7 +116,7 @@ export default function Home({ hero, install, locale = 'en' }: { hero: React.Rea
               <span className="race-x">
                 <b>18x</b> {m.raceFaster}
               </span>
-              <a href="https://github.com/Team-Chappal/oxidise/blob/main/docs/real-world.md#prettier">{m.raceHow}</a>
+              <a href="https://github.com/piyushdotcomm/oxidise/blob/main/docs/real-world.md#prettier">{m.raceHow}</a>
             </div>
           </div>
         </div>

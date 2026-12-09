@@ -57,7 +57,7 @@ for (const key of platforms) {
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(pkg, null, 2) + '\n')
   fs.writeFileSync(
     path.join(dir, 'README.md'),
-    `# ${name}\n\nThe ${key} binary of [oxidise](https://github.com/Team-Chappal/oxidise). ` +
+    `# ${name}\n\nThe ${key} binary of [oxidise](https://github.com/piyushdotcomm/oxidise). ` +
       'Install `oxidise` instead; npm installs the package for your platform.\n',
   )
   main.optionalDependencies[name] = version

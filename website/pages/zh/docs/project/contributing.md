@@ -36,7 +36,7 @@ description: 开发环境搭建、测试放在哪里、如何添加 crate 映射
 | wasm 桥接层 | `rustup target add wasm32-unknown-unknown` 以及对应版本的 `wasm-bindgen-cli` |
 
 ```sh
-git clone https://github.com/Team-Chappal/oxidise
+git clone https://github.com/piyushdotcomm/oxidise
 cd oxidise
 git config core.hooksPath .githooks
 cargo test

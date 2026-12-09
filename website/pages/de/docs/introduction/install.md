@@ -25,7 +25,7 @@ npm installiert dieselbe Binary, für JavaScript-Projekte.
 Vorkompilierte Binaries für macOS, Linux und Windows hängen an jedem GitHub-Release. In Claude Code kannst du es auch als Plugin installieren (der MCP-Server und der Skill; die CLI muss in deinem `PATH` liegen):
 
 ```text
-/plugin marketplace add Team-Chappal/oxidise
+/plugin marketplace add piyushdotcomm/oxidise
 /plugin install oxidise@oxidise
 ```
 

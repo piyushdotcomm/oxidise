@@ -25,7 +25,7 @@ npm 安装的是同一个二进制文件，方便 JavaScript 项目使用。
 每个 GitHub release 都附带 macOS、Linux 和 Windows 的预编译二进制文件。在 Claude Code 中，你也可以把它作为插件安装（包含 MCP 服务器和技能；CLI 必须位于 `PATH` 中）：
 
 ```text
-/plugin marketplace add Team-Chappal/oxidise
+/plugin marketplace add piyushdotcomm/oxidise
 /plugin install oxidise@oxidise
 ```
 

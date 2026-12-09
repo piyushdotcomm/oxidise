@@ -36,7 +36,7 @@ runtime'i yo'q qismni o'tkazib yuboradi, shuning uchun o'zingiz tegadiganlarini 
 | wasm ko'priklari | `rustup target add wasm32-unknown-unknown` va mos `wasm-bindgen-cli` |
 
 ```sh
-git clone https://github.com/Team-Chappal/oxidise
+git clone https://github.com/piyushdotcomm/oxidise
 cd oxidise
 git config core.hooksPath .githooks
 cargo test

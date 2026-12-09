@@ -36,7 +36,7 @@ runtime-ы жоқ бөлікті өткізіп жібереді, сондықт
 | wasm bridge-тері | `rustup target add wasm32-unknown-unknown` және сәйкес `wasm-bindgen-cli` |
 
 ```sh
-git clone https://github.com/Team-Chappal/oxidise
+git clone https://github.com/piyushdotcomm/oxidise
 cd oxidise
 git config core.hooksPath .githooks
 cargo test

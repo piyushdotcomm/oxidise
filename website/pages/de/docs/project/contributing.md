@@ -36,7 +36,7 @@ Du brauchst Rust (stable, 1.97 oder neuer). Die Tests führen auch die Sprache a
 | wasm-Bridges | `rustup target add wasm32-unknown-unknown` und die passende `wasm-bindgen-cli` |
 
 ```sh
-git clone https://github.com/Team-Chappal/oxidise
+git clone https://github.com/piyushdotcomm/oxidise
 cd oxidise
 git config core.hooksPath .githooks
 cargo test

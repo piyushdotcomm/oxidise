@@ -37,11 +37,11 @@ oxidise doctor          # controlla i runtime di cui ha bisogno il tuo originale
 Oppure con un gestore di pacchetti (il `.deb` è allegato a ogni release; altro in [installazione](install.md#package-managers)):
 
 ```sh
-brew install Team-Chappal/tap/oxidise                              # macOS, Linux
-scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
-scoop install team-chappal/oxidise
+brew install piyushdotcomm/tap/oxidise                              # macOS, Linux
+scoop bucket add piyushdotcomm https://github.com/piyushdotcomm/scoop-bucket  # Windows
+scoop install piyushdotcomm/oxidise
 sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
-nix run github:Team-Chappal/oxidise                                # Nix
+nix run github:piyushdotcomm/oxidise                                # Nix
 ```
 
 > [!WARNING]
@@ -89,7 +89,7 @@ nix run github:Team-Chappal/oxidise                                # Nix
 
 **Modello economico per il piano, modello potente per il port.** Il piano non richiede alcun modello. Per il port, passa un qualsiasi comando di agente: `oxidise go --agent "claude --model <model>" -- <workload>`.
 
-**Agenti.** `oxidise setup` lo aggiunge a Claude Code, Codex, Cursor, Gemini CLI e OpenCode. Qualsiasi altro client MCP può eseguire `oxidise mcp`, e la skill si installa anche da sola con `npx skills add Team-Chappal/oxidise` (vedi [installazione](install.md)).
+**Agenti.** `oxidise setup` lo aggiunge a Claude Code, Codex, Cursor, Gemini CLI e OpenCode. Qualsiasi altro client MCP può eseguire `oxidise mcp`, e la skill si installa anche da sola con `npx skills add piyushdotcomm/oxidise` (vedi [installazione](install.md)).
 
 ## Come ha fatto Shopify
 

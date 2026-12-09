@@ -32,7 +32,7 @@ description: "Set up பண்றது, tests எங்க போகும், 
 | wasm bridges | `rustup target add wasm32-unknown-unknown` மற்றும் பொருத்தமான `wasm-bindgen-cli` |
 
 ```sh
-git clone https://github.com/Team-Chappal/oxidise
+git clone https://github.com/piyushdotcomm/oxidise
 cd oxidise
 git config core.hooksPath .githooks
 cargo test

@@ -42,7 +42,7 @@ Install Oxidise (npm i -g oxidise, or cargo install oxidise) and run oxidise set
 
 ## Links
 
-- Source: https://github.com/Team-Chappal/oxidise
+- Source: https://github.com/piyushdotcomm/oxidise
 - npm: https://www.npmjs.com/package/oxidise
 - crates.io: https://crates.io/crates/oxidise
 - Contact: hello@oxidise.dev

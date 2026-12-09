@@ -629,8 +629,8 @@ fn path_check(exe: &Path, path: Option<std::ffi::OsString>, platform: Platform) 
     let program = format!("{NAME}{}", std::env::consts::EXE_SUFFIX);
     let (install, dirs) = match platform {
         Platform::Windows => (
-            "scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket, then \
-             scoop install team-chappal/oxidise  (or cargo install oxidise; npm's \
+            "scoop bucket add piyushdotcomm https://github.com/piyushdotcomm/scoop-bucket, then \
+             scoop install piyushdotcomm/oxidise  (or cargo install oxidise; npm's \
              `.cmd` shim does not start from the plugin's MCP config)",
             "cargo's bin",
         ),
@@ -1869,7 +1869,7 @@ mod tests {
             fix.contains("scoop install") && fix.contains("cargo install"),
             "{fix}"
         );
-        assert!(fix.contains("scoop bucket add team-chappal"), "{fix}");
+        assert!(fix.contains("scoop bucket add piyushdotcomm"), "{fix}");
         assert!(fix.contains("(cargo's bin"), "{fix}");
         assert!(!fix.contains("npm's global bin"), "{fix}");
     }

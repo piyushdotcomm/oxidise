@@ -35,11 +35,11 @@ oxidise doctor          # orijinalınızın ehtiyac duyduğu runtime-ları yoxla
 Ya da paket meneceri ilə (`.deb` hər buraxılışa əlavə olunur; ətraflı: [quraşdırma](install.md#package-managers)):
 
 ```sh
-brew install Team-Chappal/tap/oxidise                              # macOS, Linux
-scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
-scoop install team-chappal/oxidise
+brew install piyushdotcomm/tap/oxidise                              # macOS, Linux
+scoop bucket add piyushdotcomm https://github.com/piyushdotcomm/scoop-bucket  # Windows
+scoop install piyushdotcomm/oxidise
 sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
-nix run github:Team-Chappal/oxidise                                # Nix
+nix run github:piyushdotcomm/oxidise                                # Nix
 ```
 
 > [!WARNING]
@@ -87,7 +87,7 @@ nix run github:Team-Chappal/oxidise                                # Nix
 
 **Plan üçün ucuz model, port üçün güclü model.** Plan üçün model lazım deyil. Port üçün istənilən agent əmrini ötürün: `oxidise go --agent "claude --model <model>" -- <workload>`.
 
-**Agentlər.** `oxidise setup` onu Claude Code, Codex, Cursor, Gemini CLI və OpenCode-a əlavə edir. İstənilən digər MCP müştərisi `oxidise mcp` işlədə bilər, skill isə `npx skills add Team-Chappal/oxidise` ilə ayrıca da quraşdırılır ([quraşdırma](install.md) bölməsinə baxın).
+**Agentlər.** `oxidise setup` onu Claude Code, Codex, Cursor, Gemini CLI və OpenCode-a əlavə edir. İstənilən digər MCP müştərisi `oxidise mcp` işlədə bilər, skill isə `npx skills add piyushdotcomm/oxidise` ilə ayrıca da quraşdırılır ([quraşdırma](install.md) bölməsinə baxın).
 
 ## Shopify bunu necə etdi
 

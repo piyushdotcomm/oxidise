@@ -10,7 +10,7 @@ Everything you write for the port lives in `<repo>/rust/`: `MAP.md`, `DECISIONS.
 `GLOSSARY.md`, `HANDOFF.md`, `RULES.md`, `research/`, `app-cases/`, the unit crates, and the `app/`
 crate.
 Why this shape, with sources:
-https://github.com/Team-Chappal/oxidise/blob/main/docs/research/whole-app-port.md
+https://github.com/piyushdotcomm/oxidise/blob/main/docs/research/whole-app-port.md
 
 ## The map
 

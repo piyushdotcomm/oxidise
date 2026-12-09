@@ -7,13 +7,13 @@
   "mcpName": "io.github.oxidise/oxidise",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Team-Chappal/oxidise.git"
+    "url": "git+https://github.com/piyushdotcomm/oxidise.git"
   },
   "homepage": "https://oxidise.dev",
   "author": {
     "name": "Oxidise contributors",
     "email": "hello@oxidise.dev",
-    "url": "https://github.com/Team-Chappal"
+    "url": "https://github.com/piyushdotcomm"
   },
   "bin": {
     "oxidise": "bin/oxidise.js"

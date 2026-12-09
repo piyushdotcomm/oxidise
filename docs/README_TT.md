@@ -37,11 +37,11 @@ oxidise doctor          # оригиналыгызга кирәк булган �
 Яки пакет менеджеры белән (`.deb` һәр релизга беркетелгән; тулырак: [урнаштыру](install.md#package-managers)):
 
 ```sh
-brew install Team-Chappal/tap/oxidise                              # macOS, Linux
-scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
-scoop install team-chappal/oxidise
+brew install piyushdotcomm/tap/oxidise                              # macOS, Linux
+scoop bucket add piyushdotcomm https://github.com/piyushdotcomm/scoop-bucket  # Windows
+scoop install piyushdotcomm/oxidise
 sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
-nix run github:Team-Chappal/oxidise                                # Nix
+nix run github:piyushdotcomm/oxidise                                # Nix
 ```
 
 > [!WARNING]
@@ -89,7 +89,7 @@ nix run github:Team-Chappal/oxidise                                # Nix
 
 **План өчен арзан модель, порт өчен көчле модель.** Планга модель кирәкми. Порт өчен теләсә нинди агент боерыгын бирегез: `oxidise go --agent "claude --model <model>" -- <workload>`.
 
-**Агентлар.** `oxidise setup` аны Claude Code, Codex, Cursor, Gemini CLI һәм OpenCode'ка өсти. Теләсә кайсы башка MCP клиенты `oxidise mcp` эшләтә ала, ә skill `npx skills add Team-Chappal/oxidise` ярдәмендә аерым да урнаштырыла ([урнаштыру](install.md) бүлеген карагыз).
+**Агентлар.** `oxidise setup` аны Claude Code, Codex, Cursor, Gemini CLI һәм OpenCode'ка өсти. Теләсә кайсы башка MCP клиенты `oxidise mcp` эшләтә ала, ә skill `npx skills add piyushdotcomm/oxidise` ярдәмендә аерым да урнаштырыла ([урнаштыру](install.md) бүлеген карагыз).
 
 ## Shopify моны ничек эшләде
 

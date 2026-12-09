@@ -41,7 +41,7 @@ A skill do fluxo de trabalho (`skills/oxidise/SKILL.md`) indica ao agente como e
 ## Plugin do Claude Code
 
 ```text
-/plugin marketplace add Team-Chappal/oxidise
+/plugin marketplace add piyushdotcomm/oxidise
 /plugin install oxidise@oxidise
 ```
 

@@ -4,7 +4,7 @@
   "title": "oxidise",
   "description": "Rewrite an app in Rust one piece at a time, checked against the original's recorded behavior.",
   "repository": {
-    "url": "https://github.com/Team-Chappal/oxidise",
+    "url": "https://github.com/piyushdotcomm/oxidise",
     "source": "github"
   },
   "websiteUrl": "https://oxidise.dev",

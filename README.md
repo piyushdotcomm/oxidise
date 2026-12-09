@@ -70,7 +70,7 @@ Oxidise has no translator inside. Your coding agent writes the Rust. Oxidise rec
 Requirements: a Rust toolchain (1.97 or newer) and the runtime of the app you are porting, such as Node, Python or Go. `oxidise doctor` checks them and prints the fix for each one that is missing.
 
 ```sh
-git clone https://github.com/Team-Chappal/oxidise.git oxidise
+git clone https://github.com/piyushdotcomm/oxidise.git oxidise
 cd oxidise
 cargo install --path .
 

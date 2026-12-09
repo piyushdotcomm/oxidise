@@ -39,11 +39,11 @@ oxidise doctor          # يفحص بيئات التشغيل التي يحتاج
 أو باستخدام مدير حزم (ملف `.deb` مرفق بكل إصدار؛ التفاصيل في [التثبيت](install.md#package-managers)):
 
 ```sh
-brew install Team-Chappal/tap/oxidise                              # macOS, Linux
-scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
-scoop install team-chappal/oxidise
+brew install piyushdotcomm/tap/oxidise                              # macOS, Linux
+scoop bucket add piyushdotcomm https://github.com/piyushdotcomm/scoop-bucket  # Windows
+scoop install piyushdotcomm/oxidise
 sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
-nix run github:Team-Chappal/oxidise                                # Nix
+nix run github:piyushdotcomm/oxidise                                # Nix
 ```
 
 > [!WARNING]
@@ -90,7 +90,7 @@ nix run github:Team-Chappal/oxidise                                # Nix
 
 **نموذج رخيص للخطة، ونموذج قوي للنقل.** الخطة لا تحتاج إلى نموذج. للنقل، مرّر أي أمر وكيل: `oxidise go --agent "claude --model <model>" -- <workload>`.
 
-**الوكلاء.** يضيفه `oxidise setup` إلى Claude Code وCodex وCursor وGemini CLI وOpenCode. ويمكن لأي عميل MCP آخر تشغيل `oxidise mcp`، وتُثبَّت المهارة أيضًا وحدها عبر `npx skills add Team-Chappal/oxidise` (انظر [التثبيت](install.md)).
+**الوكلاء.** يضيفه `oxidise setup` إلى Claude Code وCodex وCursor وGemini CLI وOpenCode. ويمكن لأي عميل MCP آخر تشغيل `oxidise mcp`، وتُثبَّت المهارة أيضًا وحدها عبر `npx skills add piyushdotcomm/oxidise` (انظر [التثبيت](install.md)).
 
 ## كيف فعلتها Shopify
 

@@ -43,7 +43,7 @@ Workflow skill (`skills/oxidise/SKILL.md`) loop-ஐ எப்படி run ப�
 ## Claude Code plugin
 
 ```text
-/plugin marketplace add Team-Chappal/oxidise
+/plugin marketplace add piyushdotcomm/oxidise
 /plugin install oxidise@oxidise
 ```
 

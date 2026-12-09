@@ -5,10 +5,10 @@
   "author": {
     "name": "Oxidise contributors",
     "email": "hello@oxidise.dev",
-    "url": "https://github.com/Team-Chappal"
+    "url": "https://github.com/piyushdotcomm"
   },
-  "homepage": "https://github.com/Team-Chappal/oxidise",
-  "repository": "https://github.com/Team-Chappal/oxidise",
+  "homepage": "https://github.com/piyushdotcomm/oxidise",
+  "repository": "https://github.com/piyushdotcomm/oxidise",
   "license": "MIT",
   "keywords": [
     "rust",
@@ -24,9 +24,9 @@
     "shortDescription": "Migrate your app to Rust one piece at a time, checked against the original.",
     "category": "Coding",
     "developerName": "Oxidise contributors",
-    "websiteUrl": "https://github.com/Team-Chappal/oxidise",
-    "privacyPolicyUrl": "https://github.com/Team-Chappal/oxidise/blob/main/docs/privacy.md",
-    "termsOfServiceUrl": "https://github.com/Team-Chappal/oxidise/blob/main/README.md#license",
+    "websiteUrl": "https://github.com/piyushdotcomm/oxidise",
+    "privacyPolicyUrl": "https://github.com/piyushdotcomm/oxidise/blob/main/docs/privacy.md",
+    "termsOfServiceUrl": "https://github.com/piyushdotcomm/oxidise/blob/main/README.md#license",
     "logo": "./.claude-plugin/icon.png"
   }
 }

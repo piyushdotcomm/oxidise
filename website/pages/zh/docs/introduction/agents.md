@@ -41,7 +41,7 @@ oxidise setup
 ## Claude Code 插件
 
 ```text
-/plugin marketplace add Team-Chappal/oxidise
+/plugin marketplace add piyushdotcomm/oxidise
 /plugin install oxidise@oxidise
 ```
 
