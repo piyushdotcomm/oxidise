@@ -1869,7 +1869,7 @@ mod tests {
             fix.contains("scoop install") && fix.contains("cargo install"),
             "{fix}"
         );
-        assert!(fix.contains("scoop bucket add oxidise"), "{fix}");
+        assert!(fix.contains("scoop bucket add team-chappal"), "{fix}");
         assert!(fix.contains("(cargo's bin"), "{fix}");
         assert!(!fix.contains("npm's global bin"), "{fix}");
     }
