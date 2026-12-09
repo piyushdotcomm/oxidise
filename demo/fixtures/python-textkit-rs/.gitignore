@@ -1,0 +1,7 @@
+target/
+*.node
+pkg/
+.oxidise/
+*.so
+*.pyd
+__pycache__/
