@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "oxidise": {
+      "command": "oxidise",
+      "args": ["mcp"]
+    }
+  }
+}
