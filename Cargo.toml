@@ -1,0 +1,67 @@
+[package]
+name = "oxidise"
+version = "0.1.0"
+edition = "2024"
+description = "Migrate your app to Rust, one piece at a time, checked against the original's recorded behavior at every step. TypeScript/JavaScript, Python, C, Go, Ruby, Java, Kotlin, PHP, C#, PowerShell and Swift"
+license = "MIT"
+readme = "README.md"
+rust-version = "1.97"
+keywords = ["migration", "rewrite", "ffi", "napi", "pyo3"]
+categories = ["command-line-utilities", "development-tools", "wasm"]
+exclude = ["demo/", "npm/", "docs/*", "!docs/inputs.md", "!docs/STATUS.md", "!docs/types.md", ".github/", "scripts/", "server.json", "tests/fixtures/**/node_modules"]
+
+[package.metadata.deb]
+maintainer = "Oxidise contributors <hello@oxidise.dev>"
+copyright = "Oxidise contributors"
+section = "devel"
+priority = "optional"
+depends = "$auto"
+extended-description = "Records what the original app does, then checks each Rust port against that recording. Documentation: https://oxidise.dev"
+assets = [
+    ["target/release/oxidise", "usr/bin/", "755"],
+    ["README.md", "usr/share/doc/oxidise/", "644"],
+    ["CHANGELOG.md", "usr/share/doc/oxidise/", "644"],
+    ["LICENSE-MIT", "usr/share/doc/oxidise/", "644"],
+]
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+encoding_rs = "0.8.44"
+ignore = "0.4"
+json5 = "1.3"
+oxc_allocator = "0.158"
+oxc_ast = "0.158"
+oxc_ast_visit = "0.158"
+oxc_parser = "0.158"
+oxc_span = "0.158"
+oxc_syntax = "0.158"
+percent-encoding = "2"
+regex = "1"
+aho-corasick = "1"
+regex-syntax = "0.8"
+serde = { version = "1", features = ["derive"] }
+# float_roundtrip: recorded floats must survive parsing bit for bit.
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order", "unbounded_depth"] }
+sha2 = "0.11"
+toml_edit = "0.25"
+tree-sitter = "0.27.2"
+tree-sitter-c = "0.24.2"
+tree-sitter-c-sharp = "0.24.0"
+tree-sitter-go = "0.25.0"
+tree-sitter-java = "0.23.5"
+tree-sitter-kotlin-ng = "1.1.0"
+tree-sitter-php = "0.25.1"
+tree-sitter-powershell = "0.26.6"
+tree-sitter-python = "0.25.0"
+tree-sitter-ruby = "0.23.1"
+tree-sitter-swift = "0.7.4"
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1.6", default-features = false, features = ["std", "event", "fs", "net"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
