@@ -1,0 +1,203 @@
+<p align="center">
+  <a href="https://oxidise.dev/">
+    <img src="assets/logo.png" width="140" height="140" alt="oxidise 螃蟹">
+  </a>
+</p>
+
+<h1 align="center">Oxidise</h1>
+
+<p align="center">
+用你的编程代理把应用移植到 Rust，并证明移植之后行为依然完全一致。免费开源，在你自己的机器上运行，不需要账号。
+</p>
+
+<p align="center"><b>文档:</b> <a href="https://oxidise.dev/zh">https://oxidise.dev/zh</a></p>
+
+<p align="center"><a href="translations.md">🌐 其他语言</a></p>
+
+<p align="center"><sub>本译文由社区维护，可能落后于<a href="../README.md">英文 README</a>。</sub></p>
+
+> Oxidise 里面没有翻译器。Rust 代码由你的编程代理来写。Oxidise 记录原始代码的行为，把每一个录制的用例在移植上重放，只有每个用例都匹配，才认为移植完成。[文档](https://oxidise.dev/zh)
+
+## 为什么
+
+编程代理让重写变得便宜了。难的是重写之后那个问题：Rust 版本和原来一样吗？一样的输出、一样的错误、一样的边界情况。
+
+- **"完成"意味着行为相同，而不是"能编译"。** 只有当每一个录制的用例都匹配，并且 `cargo fmt`、`clippy`、`cargo test`、`unsafe` 检查和桩代码检查全部通过时，`gate` 才会通过。
+- **一次一个函数。** 调用方保持同样的 API，应用的其他部分原地不动，`disable` 可以切回去。
+- **整个应用也行。** 一道 Rust 前门挡在 CLI 或服务器前面，把每个请求交给 Rust 或原始代码，所以应用在每一步都能正常工作。
+- **在你的机器上运行。** 没有遥测，也不需要账号。移植计划（`analyze`）不需要模型，不消耗 token。
+- **在真实代码上验证过。** Prettier：17,224 次录制中 17,224 次逐字节一致。ESLint：10,585 次中的 10,585 次。ffmpeg 的 libavutil：226,447 次录制调用中的 226,447 次。见[实测结果](#实测结果)。
+
+## 赞助商
+
+<p align="center"><sub>你的安全优先：赞助商在这里获得一个 logo 和一条链接，以及社交媒体上的一次推荐。没有付费推荐，也不为第三方 AI API 转售商提供配置指南，所以这里没有任何东西会把你的代码、密钥或数据引向你没有选择的地方。</sub></p>
+
+## 快速开始
+
+把这段粘贴到你的编程代理中：
+
+```text
+Install Oxidise with npm i -g oxidise, then run oxidise setup. Run oxidise go -- <slow command of this app> and finish the port until oxidise gate passes.
+```
+
+或者自己安装：
+
+```sh
+cargo install oxidise   # 或： npm install -g oxidise
+oxidise setup           # 把它添加到 Claude Code、Codex、Cursor、Gemini CLI 和 OpenCode
+oxidise doctor          # 检查原始代码需要的运行时，并给出每一项的修复方法
+```
+
+或者用包管理器安装（`.deb` 附在每个发布版本中；详见[安装](install.md#package-managers)）：
+
+```sh
+brew install Team-Chappal/tap/oxidise                              # macOS, Linux
+scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
+scoop install team-chappal/oxidise
+sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
+nix run github:Team-Chappal/oxidise                                # Nix
+```
+
+> [!WARNING]
+> 录制会真正运行原始代码。请在副本上操作，并让服务器连接测试数据库。沙箱和其他安全细节见[安全与隐私](#安全与隐私)。
+
+> [!TIP]
+> **代理：**阅读 [oxidise.dev/llms.txt](https://oxidise.dev/llms.txt)，了解安装步骤、全部命令和移植流程。
+
+## 试一试
+
+安装完成后，把下面这段连同你应用中那个慢命令一起粘贴给代理：
+
+```text
+Run oxidise go -- <slow command of this app> and finish the port until oxidise gate passes.
+```
+
+`go` 会分析负载，挑出最热且可以移植的函数，为它建立桥接、录制它，把移植交给你的代理，最后用 `gate` 验收。想先看计划？`oxidise analyze .` 会给出一份按优先级排序的清单，说明该移植什么、哪里风险大，不需要模型，也不消耗 token。
+
+## 实测结果
+
+下面都是别人写的真实代码，用 Oxidise 跑出来的结果。每一行都链接到完整记录，里面写着日期、命令以及过程中失败的用例（[全部运行记录](real-world.md)）。
+
+| 项目 | 移植了什么 | 行为 | 速度 |
+|---|---|---|---|
+| [Prettier](real-world.md#prettier) | JS、TS、JSON、GraphQL、YAML、Markdown、CSS、SCSS、Less | 17,224/17,224 逐字节一致，其中 15,861 个完全在 Rust 中 | 59 个真实文件上的 CLI：3.63 秒降到 0.20 秒，**18 倍**（主要是 Node 启动开销；进程内每个文件约 7 倍） |
+| [ESLint](real-world.md#eslint) | linter 核心和 90 条规则，放在 Rust 前门后面 | 10,585/10,585 的 stdout、stderr 和退出码逐字节一致，其中 10,204 个完全在 Rust 中 | |
+| [ffmpeg libavutil](real-world.md#ffmpeg) | 10 个可移植 C 库 crate | 226,447/226,447 次录制调用 | |
+| [json-server](real-world.md#json-server) | 整个服务器，提升为一个 5.3 MB 的 Rust 二进制 | 514/514 次录制请求 | `GET /posts`，50 个连接：每秒 19.7k 升到 115.0k 次请求 |
+| [Fuse.js](real-world.md#fusejs) | 模糊搜索 | 3,414/3,414 | 50,000 个字符串：全核 **32 倍**，单核 5.3 倍 |
+| [vercel/ms](real-world.md#vercelms) | `parse`、`format` | 975/975，包括来自它自己 Jest 测试的 340 次调用 | 批量调用 `parse` 100,000 次：**18 倍** |
+| [Maskito](real-world.md#maskito) | 输入掩码（`@maskito/core`、`@maskito/kit`），并用 JS 正则引擎和本地时区与 V8 做了比对 | 16,256/16,256，另加 964 个它未被录制的输入 | 数字掩码：每次调用 **7.6 倍**；1,000 到 10,000 个数字：全核 **29 倍**，单核 9.8 到 12 倍；单次调用更慢的：电话模式（0.52 倍）和 `parseDate`（0.72 倍） |
+
+Rust 并不自动更快。一个小函数如果每次都要跨桥接调用一次，往往比 JIT 还慢，`bench` 会把这件事显示出来。所以要移植热的部分，或者批量调用。
+
+## 工作原理
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works/zh-dark.svg">
+    <img src="assets/how-it-works/zh-light.svg" width="880" alt="analyze 规划要移植什么；oxidise go 建立桥接、录制、让你的代理移植并用 gate 检查，循环直到每个录制的用例都匹配；然后 enable 把调用切换到 Rust">
+  </picture>
+</p>
+
+**怎样才算完成。** 看行为，而不是你的测试。`record` 用生成的和给定的输入运行原始代码，保存每次调用的返回值、抛出的异常和打印的输出。`gate` 通过时移植才算完成：每个录制的用例都匹配（包括错误类型），并且 fmt、clippy、`cargo test`、`unsafe` 检查、桩代码检查，以及检查录制的答案是否被直接粘贴进移植代码，全部通过。错误消息默认被忽略。`record --messages` 会让之后的每次 `diff` 和 `gate` 都比较它们。Go 和 Swift 无论有没有 `--messages` 都会比较消息，Swift 的 trap 除外。你自己的测试也会运行。
+
+**这不是证明。** Oxidise 检查 port 在它运行过的用例上与原始程序一致。[Anneal](https://github.com/google/anneal) 则依据规格证明 Rust 代码，例如 `unsafe` 代码没有未定义行为。保留 `unsafe` 的 port 可以两者兼得：安装了 Anneal 时，`gate` 会运行它并打印一行 `anneal`。
+
+**你的测试变成用例。** `record --from-tests -- npx jest`（或 `pytest`）运行原始代码自带的测试套件，并录制它对该单元的每一次调用。`--pin-clock` 在两边固定时钟和随机数（TS/JS 走 napi 桥接，以及 Python），让依赖日期的代码也能匹配。参数里含函数、symbol、循环引用、RegExp 或 Error 的调用，不会被 `--from-tests` 录制。
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-app-dark.svg">
+    <img src="assets/how-it-works-app-light.svg" width="880" alt="移植整个应用：analyze 做计划，由你做决定，app record 录制它的真实行为，前门在原始代码前面运行 Rust，单元逐个迁移，直到不再回退到原始代码，最后 lift 留下一个纯 Rust 应用">
+  </picture>
+</p>
+
+**整个应用：CLI 和服务器。** `app record` 录制一个 CLI（退出码、stdout、stderr、写入的文件），或者加上 `--http` 录制服务器对每个请求的响应。`app front-door` 生成 `rust/app`，这是一个接管入口点的 Rust 二进制程序，会把所有尚未移植的部分交给原始代码。`app wire` 一次迁移一个单元，在回退率降到零的过程中 `app replay` 必须保持 100%，最后 `app lift` 留下一个纯 Rust 应用。
+
+**副作用也算数。** 忘了发送 webhook 或邮件的移植必须失败。`app record --effects http,smtp`（或 `--effect-env WEBHOOK_URL=http-url`）让应用连接本地替身，录制每一个外发调用和邮件，`--db-dump "sqlite3 app.db .dump"` 则在每个请求之后录制数据库；replay 会检查移植是否做了同样的事。
+
+**`app lift` 在等什么。** `oxidise obligations <repo>` 列出原始代码提供的东西（导出、命令、标志、路由、环境变量、它故意失败的地方），`--evidence` 把每一项关联到覆盖它的录制用例。`obligations --check` 说明还有什么在阻止 `app lift`：没有用例覆盖的项、没人认证过的类别、带有 `...` 行的期望文件、前门走了却没有用例能解释的回退。只有导出能完整列出；其余是检测器识别出的内容，由人来认证（`obligations attest`）或附上理由豁免某一项（`obligations waive`）；每个决定都会写一份 ADR。MCP 服务器提供 `obligations`、`obligations_check` 和 `obligations_fallbacks`；前两个只读，第三个只有在收到 `write` 或 `inputs` 时才写入，它们都不会豁免、认证或把用例绑定到某项义务：决定权在你。用较早版本做的移植会在下一次 `app lift` 时停下，直到 `obligations <repo> --check` 什么都不列出。
+
+**原始代码还在变？** `app drift` 用录制结果重放原始代码，列出现在响应不同的地方，[GitHub Action](install.md#in-ci) 会在每次 push 时运行 `gate`。
+
+**由你做决定。** 当你纠正移植的行为时，`rules --add "<rule>"` 会保存它，之后每个代理提示都会包含它。oxidise 写入的所有内容都在 `<repo>/rust/` 里；`enable` 会在原始代码的文件里加一个可以整块删掉的改动，`setup` 则会写好你各个代理的配置。
+
+**只看报告还是直接迁移，由你选择。** `analyze` 和 `profile` 只出报告：一份按优先级排序的移植计划，以及真实负载下哪些代码最热。它们是普通命令，所以报告不消耗 token。`go` 迁移一个单元：为最热的函数建立桥接，录制它，把移植交给你的代理，然后构建、比对并运行 `gate`，只有全部匹配时才启用。`go` 需要 `profile`，所以适用于 TS/JS、Python、Go、Ruby 和 Java；在 TS/JS 和 Python 中会就地启用单元（`disable` 可以再关掉），其他语言则在 `gate` 和 `bench` 之后停下。PowerShell 单元要手动走完 `bridge`、`record`、`diff`、`gate` 和 `enable`：`profile` 不会运行 PowerShell。
+
+**一次运行要多久。** 一次 `go` 运行移植一个单元，最多 `--rounds` 轮代理交互（默认 3）：一轮用于移植，之后每次 diff 或 gate 失败各一轮。整个应用就是每个单元运行一次，所以你可以在任何一次之后停下。
+
+**计划用便宜的模型，移植用强的模型。** 计划不需要模型。移植时，传入任意代理命令：`oxidise go --agent "claude --model <model>" -- <workload>`。
+
+**代理。** `oxidise setup` 会把它加到 Claude Code、Codex、Cursor、Gemini CLI 和 OpenCode 中。其他 MCP 客户端可以运行 `oxidise mcp`，这个 skill 也可以用 `npx skills add Team-Chappal/oxidise` 单独安装（见[安装](install.md)）。
+
+## Shopify 是怎么做的
+
+Shopify 用大约 90 天把 Storefront Renderer 从 Ruby 重写为 Rust，赶上了 Black Friday。Rust 由代理编写，保存下来的 Ruby 行为示例（他们称为 spec）评判每一次改动：[90 days to Black Friday](https://shopify.engineering/rust)（Logan Martel，2026 年 12 月）。文章中的数字：
+
+- 第一天通过 20 个 spec，最后超过 34,000 个；
+- 到 Black Friday 合并了将近 20,000 个 PR；
+- CPU 只用 Ruby 的一半，响应时间中位数也只有一半，服务器响应时间中位数下降 48%；
+- Black Friday 和 Cyber Monday 的五天里处理了约 3,500 亿个请求，没有发生一次 incident。
+
+Shopify 没有使用 Oxidise。这是同一种方法，为你的应用打包好了：录制的 case 就是 spec，`diff`、`gate` 和 `app replay` 在本地评判每一次改动，`fuzz --keep`、`shadow` 和 `app shadow --keep` 找出没人写过的 case，front door 带着 kill switch 一次迁移一个单元。他们的文章教了什么，以及每一部分由哪个命令完成：[移植指南](porting-guide.md)和 [rollout](rollout.md)。
+
+## 语言
+
+| 语言 | 状态 | 检查对象 |
+| --- | --- | --- |
+| TypeScript/JavaScript | 已验证 | ESLint, Prettier, json-server, Fuse.js, vercel/ms, Maskito |
+| Python | 已验证 | CPython 的 `colorsys`（2,400/2,400 个用例） |
+| Go | 已验证 | Go 的 `path`（2,642/2,642） |
+| Ruby | 已验证 | Ruby 3.3 的 `shellwords`（1,617/1,617） |
+| Java | 已验证 | 门面之后的 JDK 21（4,492/4,492） |
+| C | 已验证 | ffmpeg 的 libavutil、glibc |
+| C# | 已验证 | Google.Protobuf (2,941/2,941) |
+| PHP | 已验证 | PEAR `XML_Util` (1,838/1,838) |
+| Kotlin | 已测试 | 本仓库的测试夹具；Android 在一台电视上，291 个用例中 279 个匹配，12 个尚未调查 |
+| PowerShell | 已测试 | 本仓库的测试夹具 |
+| Swift | 已测试 | 本仓库的测试夹具 |
+
+**已验证** 指在别人写的真实代码上完成了端到端移植；**已测试** 指由本仓库针对测试夹具的测试覆盖。每次运行的日期和检查方式：[STATUS.md](STATUS.md)。
+
+## 命令
+
+| 命令 | 作用 |
+| --- | --- |
+| `oxidise go -- <workload>` | 分析性能，为最热的函数建立桥接，录制它，把移植交给你的代理，运行 gate，然后启用 |
+| `oxidise analyze <repo>` | 按优先级排序的迁移计划：单元、就绪程度、风险、依赖 |
+| `oxidise profile <repo> -- <workload>` | 真实负载下哪些代码最热，以及哪些该移植或批量调用 |
+| `oxidise bridge <repo> <unit>` | 带有单个单元绑定的 Rust crate，桩代码在 `src/port.rs` |
+| `oxidise record <crate>` | 录制原始代码的返回值、抛出的异常和打印的输出（`--inputs`、`--from-tests`、`--pin-clock`） |
+| `oxidise explore <crate>` | 类能到达的每个状态，各自按最短调用序列列出（`--dot` 画出状态图） |
+| `oxidise diff <crate>` | 用 Rust 模块重放每个录制的用例 |
+| `oxidise bench <crate>` | 在录制的用例上为原始代码和 Rust 计时，包括桥接开销 |
+| `oxidise fuzz <crate>` | 给两边喂新的输入：找出录制没有覆盖的部分 |
+| `oxidise gate <crate>` | 完成的定义 |
+| `oxidise selftest` | 在临时文件夹中放入错误的移植，并检查 `diff` 和 `gate` 是否都会拒绝 |
+| `oxidise enable` / `disable <crate>` | 把调用方切换到 Rust，或切回去 |
+| `oxidise report <crate>` | `REPORT.md` 和一张用于 pull request 的卡片 |
+| `oxidise app record` / `front-door` / `wire` / `replay` / `lift` / `drift` | 移植整个 CLI 或服务器 |
+| `oxidise obligations <repo>` | 原始代码提供的东西，加上 `--check` 时说明还有什么在阻止 `app lift` |
+| `oxidise result <id>` | 读取一个大到无法整体返回的结果的一部分（`--detail summary` 或 `auto` 会保存它），按 JSON pointer、`--match` 和分页 |
+| `oxidise rules <repo> --add "<rule>"` | 你纠正过的行为，之后每次移植都会保留 |
+| `oxidise map <repo>` | 每个单元、它的 crate、用例和最近一次 diff |
+| `oxidise cases <crate>` | 按函数：用例数、抛出异常的比例、最常见的错误；`--stats` 增加每个参数和结果的值类型；`--minimize` 列出没有带来新内容的用例 |
+| `oxidise log <repo>` | 每一次启用或关闭，以及每个 wire、lift 和 gate 的结果，来自 `rust/audit.jsonl` |
+| `oxidise setup` / `doctor` / `mcp` | 为代理安装、检查运行时、MCP 服务器 |
+
+## 安全与隐私
+
+录制会真正运行原始代码。请在副本上操作，并让服务器指向测试数据库。
+`record --sandbox` 和 `app record --sandbox` 会在无网络、仓库只读并限制 CPU 的环境里运行它（macOS 上用 sandbox-exec，Linux 上用 bubblewrap；`doctor` 会检查）。macOS 上没有内存限制，Linux 这条路也还没实际跑过（见 [STATUS](STATUS.md)）。
+
+oxidise 在你自己的机器上运行。CLI、MCP 服务器和 skill 不会把你的代码、录制结果或运行结果发送到任何地方，不收集遥测，也不需要账号。会上网的只有你或你的代理主动运行的东西：Cargo、原始代码需要的包管理器，以及 `gate` 运行 `cargo deny` 或 `cargo audit` 时的 RustSec 数据库。详情见[隐私说明](privacy.md)。
+
+## 许可证
+
+[MIT](../LICENSE-MIT) © Oxidise contributors。你在自己仓库中生成的移植代码与产物均归你所有。
+
+除非你另有明确声明，否则你主动提交并希望被纳入 oxidise 的任何贡献，均按 MIT 授权，不附加任何额外条款或条件。
+
+## 社区
+
+每位贡献者都能拿到一枚徽章，以及用自己语言制作的分享卡片：找到你的。

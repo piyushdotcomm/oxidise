@@ -1,0 +1,150 @@
+<p align="center">
+  <a href="https://oxidise.dev/">
+    <img src="assets/logo.png" width="140" height="140" alt="Die oxidise-Krabbe">
+  </a>
+</p>
+
+<h1 align="center">Oxidise</h1>
+
+<p align="center">
+Schreibe deine App in Rust neu und beweise, dass sie sich weiterhin genauso verhält.
+</p>
+
+<p align="center"><b>Dokumentation:</b> <a href="https://oxidise.dev/de">https://oxidise.dev/de</a></p>
+
+<p align="center"><a href="translations.md">🌐 Andere Sprachen</a></p>
+
+<p align="center"><sub>Diese Übersetzung wird von der Community gepflegt und kann hinter dem <a href="../README.md">englischen README</a> zurückliegen.</sub></p>
+
+## Schnellstart
+
+Füge das in deinen Coding-Agenten ein:
+
+```text
+Install Oxidise with npm i -g oxidise, then run oxidise setup. Run oxidise go -- <slow command of this app> and finish the port until oxidise gate passes.
+```
+
+Oder installiere es selbst:
+
+```sh
+cargo install oxidise   # oder: npm install -g oxidise
+oxidise setup           # fügt es zu Claude Code, Codex, Cursor, Gemini CLI und OpenCode hinzu
+oxidise doctor          # prüft die Laufzeitumgebungen, die dein Original braucht, mit der Lösung für jede
+```
+
+Oder mit einem Paketmanager (das `.deb` hängt an jedem Release; mehr unter [Installation](install.md#package-managers)):
+
+```sh
+brew install Team-Chappal/tap/oxidise                              # macOS, Linux
+scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
+scoop install team-chappal/oxidise
+sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
+nix run github:Team-Chappal/oxidise                                # Nix
+```
+
+> [!WARNING]
+> Die Aufzeichnung führt den echten Code des Originals aus. Arbeite an einer Kopie und richte einen Server auf eine Testdatenbank.
+> `record --sandbox` und `app record --sandbox` führen ihn ohne Netzwerk, mit schreibgeschütztem Repository und mit CPU-Limit aus (sandbox-exec unter macOS, bubblewrap unter Linux; `doctor` prüft, ob es vorhanden ist). Unter macOS gibt es kein Speicherlimit, und der Linux-Weg ist noch nicht gelaufen (siehe [STATUS.md](STATUS.md)).
+
+> [!TIP]
+> **Agenten:** Lies [oxidise.dev/llms.txt](https://oxidise.dev/llms.txt) für die Installationsschritte, alle Befehle und den Portierungsablauf.
+
+## So funktioniert es
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works/de-dark.svg">
+    <img src="assets/how-it-works/de-light.svg" width="880" alt="analyze plant, was portiert wird; oxidise go baut die Brücke, zeichnet auf, lässt deinen Agenten portieren und prüft mit gate, in Runden, bis jeder aufgezeichnete Fall übereinstimmt; enable schaltet die Aufrufer dann auf Rust um">
+  </picture>
+</p>
+
+**Was als fertig gilt.** Das Verhalten, nicht deine Tests. `record` führt das Original mit generierten und vorgegebenen Eingaben aus und speichert, was jeder Aufruf zurückgibt, wirft und ausgibt. Eine Portierung ist fertig, wenn `gate` besteht: Jeder aufgezeichnete Fall stimmt überein (einschließlich der Fehlertypen), und fmt, clippy, `cargo test`, die `unsafe`-Prüfung, die Stub-Prüfung und die Prüfung auf aufgezeichnete Antworten, die in die Portierung kopiert wurden, bestehen alle. Fehlermeldungen werden standardmäßig ignoriert. `record --messages` vergleicht sie bei jedem späteren `diff` und `gate`. Go und Swift vergleichen Meldungen mit oder ohne `--messages`, außer bei Swift-Traps. Deine eigenen Tests laufen ebenfalls.
+
+**Kein Beweis.** Oxidise prüft, dass ein Port auf den ausgeführten Fällen dem Originalprogramm entspricht. [Anneal](https://github.com/google/anneal) beweist Rust-Code gegen eine Spezifikation, etwa dass `unsafe`-Code frei von undefiniertem Verhalten ist. Ein Port, der `unsafe` behält, kann beides haben: Ist Anneal installiert, führt `gate` es aus und gibt eine `anneal`-Zeile aus.
+
+**Deine Tests werden zu Fällen.** `record --from-tests -- npx jest` (oder `pytest`) führt die eigene Testsuite des Originals aus und zeichnet jeden Aufruf auf, den sie an die Einheit macht. `--pin-clock` fixiert Uhr und Zufallszahlen auf beiden Seiten, damit datumsabhängiger Code übereinstimmen kann.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-app-dark.svg">
+    <img src="assets/how-it-works-app-light.svg" width="880" alt="Portierung einer ganzen App: analyze plant sie, du triffst die Entscheidungen, app record erfasst ihr echtes Verhalten, die Front Door führt Rust vor dem Original aus, Einheiten wandern einzeln herüber, bis nichts mehr zurückfällt, dann hinterlässt lift eine reine Rust-App">
+  </picture>
+</p>
+
+**Ganze Apps: CLIs und Server.** `app record` zeichnet eine CLI auf (Exit-Code, stdout, stderr, geschriebene Dateien) oder, mit `--http`, die Antworten eines Servers auf jede Anfrage. `app front-door` legt `rust/app` an, ein Rust-Binary, das den Einstiegspunkt übernimmt und alles noch nicht Portierte an das Original weiterreicht. `app wire` holt Einheiten einzeln herüber, `app replay` muss bei 100 % bleiben, während die Fallback-Rate auf null sinkt, und `app lift` hinterlässt eine reine Rust-App.
+
+**Nebenwirkungen zählen.** Eine Portierung, die vergisst, den Webhook oder die E-Mail zu senden, muss scheitern. `app record --effects http,smtp` (oder `--effect-env WEBHOOK_URL=http-url`) richtet die App auf lokale Stellvertreter, die jeden ausgehenden Aufruf und jede Mail aufzeichnen, und `--db-dump "sqlite3 app.db .dump"` zeichnet die Datenbank nach jeder Anfrage auf; das Replay prüft, dass die Portierung dasselbe tut.
+
+**Worauf `app lift` wartet.** `oxidise obligations <repo>` listet auf, was das Original anbietet (Exporte, Befehle, Flags, Routen, Umgebungsvariablen, die Stellen, an denen es absichtlich scheitert), und `--evidence` verknüpft jeden Eintrag mit den aufgezeichneten Fällen, die ihn abdecken. `obligations --check` sagt, was `app lift` noch blockiert: ein Eintrag, den kein Fall abdeckt, eine Familie, die niemand bestätigt hat, eine erwartete Datei mit einer `...`-Zeile, ein Fallback der Front Door, den kein Fall erklärt. Nur Exporte lassen sich vollständig auflisten; der Rest ist das, was die Detektoren erkennen, und ein Mensch bestätigt ihn (`obligations attest`) oder nimmt einen Eintrag mit Begründung aus (`obligations waive`); jede Entscheidung schreibt einen ADR. Der MCP-Server bietet `obligations`, `obligations_check` und `obligations_fallbacks` an; die ersten beiden lesen nur, das dritte schreibt nur, wenn es `write` oder `inputs` erhält, und keines davon nimmt etwas aus, bestätigt etwas oder bindet einen Fall an eine Verpflichtung: Die Entscheidung bleibt dir überlassen. Eine Portierung, die mit einer früheren Version erstellt wurde, hält beim nächsten `app lift` an, bis `obligations <repo> --check` nichts mehr auflistet.
+
+**Das Original ändert sich weiter?** `app drift` spielt das Original gegen seine Aufzeichnung ab und listet auf, was jetzt anders antwortet, und die [GitHub Action](install.md#in-ci) führt `gate` bei jedem Push aus.
+
+**Du triffst die Entscheidungen.** Wenn du das Verhalten der Portierung korrigierst, behält `rules --add "<rule>"` es, und jeder spätere Agenten-Prompt enthält es. Alles, was oxidise schreibt, liegt in `<repo>/rust/`.
+
+**Bericht oder Migration, du entscheidest.** `analyze` und `profile` berichten nur: ein priorisierter Plan, was portiert werden sollte, und was unter echter Last heiß ist. Es sind normale Befehle, der Bericht kostet also keine Tokens. `go` migriert eine Einheit: Es baut eine Brücke zur heißesten Funktion, zeichnet sie auf, übergibt die Portierung an deinen Agenten, kompiliert und vergleicht sie dann, lässt `gate` laufen und schaltet sie erst ein, wenn alles übereinstimmt. `go` braucht `profile` und läuft daher für TS/JS, Python, Go, Ruby und Java; für TS/JS und Python schaltet es die Einheit direkt ein (`disable` schaltet sie wieder ab), für die anderen hört es nach `gate` und `bench` auf. PowerShell-Einheiten gehen von Hand durch `bridge`, `record`, `diff`, `gate` und `enable`: `profile` führt kein PowerShell aus.
+
+**Wie lange ein Lauf dauert.** Ein `go`-Lauf portiert eine Einheit, mit höchstens `--rounds` Agentenrunden (standardmäßig 3): eine für die Portierung, dann eine pro fehlgeschlagenem Diff oder Gate. Eine ganze App ist ein Lauf pro Einheit, du kannst also nach jedem aufhören.
+
+**Günstiges Modell für den Plan, starkes Modell für die Portierung.** Der Plan braucht kein Modell. Für die Portierung übergib einen beliebigen Agentenbefehl: `oxidise go --agent "claude --model <model>" -- <workload>`.
+
+**Agenten.** `oxidise setup` fügt es zu Claude Code, Codex, Cursor, Gemini CLI und OpenCode hinzu. Jeder andere MCP-Client kann `oxidise mcp` ausführen, und der Skill lässt sich auch eigenständig mit `npx skills add Team-Chappal/oxidise` installieren (siehe [Installation](install.md)).
+
+## Wie Shopify es gemacht hat
+
+Shopify hat seinen Storefront Renderer in etwa 90 Tagen von Ruby nach Rust neu geschrieben, rechtzeitig zum Black Friday. Agents schrieben das Rust, und gespeicherte Beispiele des Ruby-Verhaltens (dort Specs genannt) beurteilten jede Änderung: [90 days to Black Friday](https://shopify.engineering/rust) (Logan Martel, Dezember 2026). Die Zahlen aus dem Artikel:
+
+- 20 Specs bestanden am ersten Tag, am Ende mehr als 34,000;
+- fast 20,000 PRs bis zum Black Friday gemergt;
+- halbe CPU-Last und halbe mediane Antwortzeit im Vergleich zu Ruby, die mediane Server-Antwortzeit sank um 48 %;
+- etwa 350 Milliarden Requests in den fünf Tagen von Black Friday und Cyber Monday, ohne einen einzigen Incident.
+
+Shopify hat Oxidise nicht verwendet. Es ist derselbe Ansatz, verpackt für deine App: aufgezeichnete Cases sind die Specs, `diff`, `gate` und `app replay` beurteilen jede Änderung lokal, `fuzz --keep`, `shadow` und `app shadow --keep` finden die Cases, die niemand geschrieben hat, und die Front Door verschiebt eine Unit nach der anderen, mit einem Kill Switch. Was ihr Bericht lehrt und welcher Befehl welchen Teil übernimmt: [Porting-Leitfaden](porting-guide.md) und [Rollout](rollout.md).
+
+## Sprachen
+
+| Sprache | Status | Geprüft an |
+| --- | --- | --- |
+| TypeScript/JavaScript | Verifiziert | ESLint, Prettier, json-server, Fuse.js, vercel/ms, Maskito |
+| Python | Verifiziert | `colorsys` aus CPython (2,400/2,400 Fälle) |
+| Go | Verifiziert | `path` aus Go (2,642/2,642) |
+| Ruby | Verifiziert | `shellwords` aus Ruby 3.3 (1,617/1,617) |
+| Java | Verifiziert | JDK 21 hinter einer Fassade (4,492/4,492) |
+| C | Verifiziert | libavutil aus ffmpeg, glibc |
+| C# | Verifiziert | Google.Protobuf (2,941/2,941) |
+| PHP | Verifiziert | PEAR `XML_Util` (1,838/1,838) |
+| Kotlin | Getestet | Fixtures dieses Repositorys; Android auf einem Fernseher, 279 von 291 Fällen stimmten überein, 12 noch nicht untersucht |
+| PowerShell | Getestet | Fixtures dieses Repositorys |
+| Swift | Getestet | Fixtures dieses Repositorys |
+
+**Verifiziert** heißt: durchgehend portiert, an echtem Code, den jemand anderes geschrieben hat; **Getestet** heißt: durch die Tests dieses Repositorys an Fixtures abgedeckt. Jeder Lauf, mit Datum und Prüfweise: [STATUS.md](STATUS.md).
+
+## Befehle
+
+| Befehl | Was er tut |
+| --- | --- |
+| `oxidise go -- <workload>` | Profilieren, Brücke zur heißesten Funktion bauen, aufzeichnen, Portierung an deinen Agenten übergeben, mit gate prüfen, einschalten |
+| `oxidise analyze <repo>` | Priorisierter Migrationsplan: Einheiten, Bereitschaft, Risiken, Abhängigkeiten |
+| `oxidise profile <repo> -- <workload>` | Was unter echter Last heiß ist, und was portiert oder gebündelt werden sollte |
+| `oxidise bridge <repo> <unit>` | Rust-Crate mit Bindings für eine Einheit, Stubs in `src/port.rs` |
+| `oxidise record <crate>` | Aufzeichnen, was das Original zurückgibt, wirft und ausgibt (`--inputs`, `--from-tests`, `--pin-clock`) |
+| `oxidise explore <crate>` | Jeder Zustand, den eine Klasse erreicht, jeweils über die kürzeste Aufruffolge (`--dot` zeichnet den Graphen) |
+| `oxidise diff <crate>` | Jeden aufgezeichneten Fall gegen das Rust-Modul abspielen |
+| `oxidise bench <crate>` | Original und Rust auf den aufgezeichneten Fällen messen, Brücke inklusive |
+| `oxidise fuzz <crate>` | Frische Eingaben durch beide Seiten: was die Aufzeichnung nicht abgedeckt hat |
+| `oxidise gate <crate>` | Die Definition von fertig |
+| `oxidise selftest` | Legt falsche Ports in einem Testordner an und prüft, dass `diff` und `gate` jeden ablehnen |
+| `oxidise enable` / `disable <crate>` | Aufrufer auf Rust umschalten, oder zurück |
+| `oxidise report <crate>` | `REPORT.md` und eine Karte für einen Pull Request |
+| `oxidise app record` / `front-door` / `wire` / `replay` / `lift` / `drift` | Eine ganze CLI oder einen ganzen Server portieren |
+| `oxidise obligations <repo>` | Was das Original anbietet, und mit `--check`, was `app lift` noch blockiert |
+| `oxidise result <id>` | Liest einen Teil eines Ergebnisses, das zu groß ist, um es ganz auszugeben (`--detail summary` oder `auto` bewahrt es auf), per JSON Pointer, `--match` und seitenweise |
+| `oxidise rules <repo> --add "<rule>"` | Verhalten, das du korrigiert hast, von jeder späteren Portierung beibehalten |
+| `oxidise map <repo>` | Jede Einheit, ihr Crate, ihre Fälle und der letzte Diff |
+| `oxidise cases <crate>` | Pro Funktion: Fälle, Anteil mit Fehlern, häufigste Fehler; `--stats` ergänzt Wertarten pro Argument und Ergebnis; `--minimize` listet Fälle, die nichts Neues hinzufügen |
+| `oxidise log <repo>` | Jedes Ein- oder Ausschalten, jedes wire-, lift- und gate-Ergebnis, aus `rust/audit.jsonl` |
+| `oxidise setup` / `doctor` / `mcp` | Installation für Agenten, Laufzeiten prüfen, MCP-Server |
+
+## Lizenz
+
+[MIT](../LICENSE-MIT) © Oxidise contributors. Portierungen und generierter Code in
+deinem Repository gehören dir.

@@ -1,0 +1,152 @@
+<p align="center">
+  <a href="https://oxidise.dev/">
+    <img src="assets/logo.png" width="140" height="140" alt="oxidise का केकड़ा">
+  </a>
+</p>
+
+<h1 align="center">Oxidise</h1>
+
+<p align="center">
+अपने ऐप को Rust में दोबारा लिखें, और साबित करें कि वह अब भी ठीक वैसे ही चलता है।
+</p>
+
+<p align="center"><b>दस्तावेज़:</b> <a href="https://oxidise.dev/hi">https://oxidise.dev/hi</a></p>
+
+<p align="center"><a href="translations.md">🌐 अन्य भाषाएँ</a></p>
+
+<p align="center"><sub>इस अनुवाद का रखरखाव समुदाय करता है, इसलिए यह <a href="../README.md">अंग्रेज़ी README</a> से पीछे हो सकता है।</sub></p>
+
+## प्रायोजक
+
+## त्वरित शुरुआत
+
+इसे अपने कोडिंग एजेंट में पेस्ट करें:
+
+```text
+Install Oxidise with npm i -g oxidise, then run oxidise setup. Run oxidise go -- <slow command of this app> and finish the port until oxidise gate passes.
+```
+
+या इसे खुद इंस्टॉल करें:
+
+```sh
+cargo install oxidise   # या: npm install -g oxidise
+oxidise setup           # इसे Claude Code, Codex, Cursor, Gemini CLI और OpenCode में जोड़ता है
+oxidise doctor          # आपके मूल कोड को जिन रनटाइम की ज़रूरत है उन्हें जाँचता है, हर एक का समाधान भी बताता है
+```
+
+या किसी पैकेज मैनेजर से (`.deb` हर रिलीज़ के साथ मिलता है; ज़्यादा जानकारी [इंस्टॉल](install.md#package-managers) में):
+
+```sh
+brew install Team-Chappal/tap/oxidise                              # macOS, Linux
+scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
+scoop install team-chappal/oxidise
+sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
+nix run github:Team-Chappal/oxidise                                # Nix
+```
+
+> [!WARNING]
+> रिकॉर्डिंग मूल कोड को सच में चलाती है। एक कॉपी पर काम करें, और सर्वर को टेस्ट डेटाबेस से जोड़ें।
+> `record --sandbox` और `app record --sandbox` इसे बिना नेटवर्क, रिपॉज़िटरी को सिर्फ़ पढ़ने लायक रखकर और CPU की सीमा के साथ चलाते हैं (macOS पर sandbox-exec, Linux पर bubblewrap; `doctor` इसकी जाँच करता है)। macOS पर मेमोरी की कोई सीमा नहीं है, और Linux वाला रास्ता अभी तक चलाया नहीं गया है (देखें [STATUS.md](STATUS.md))।
+
+> [!TIP]
+> **एजेंट:** इंस्टॉल के चरण, सभी कमांड और पोर्टिंग का तरीका जानने के लिए [oxidise.dev/llms.txt](https://oxidise.dev/llms.txt) पढ़ें।
+
+## यह कैसे काम करता है
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works/hi-dark.svg">
+    <img src="assets/how-it-works/hi-light.svg" width="880" alt="analyze योजना बनाता है कि क्या पोर्ट करना है; oxidise go ब्रिज बनाता है, रिकॉर्ड करता है, आपके एजेंट से पोर्ट करवाता है और gate से जाँचता है, तब तक दोहराता है जब तक रिकॉर्ड किया गया हर केस मेल न खाए; फिर enable कॉल को Rust पर स्विच करता है">
+  </picture>
+</p>
+
+**किसे पूरा माना जाता है।** व्यवहार, आपके टेस्ट नहीं। `record` मूल कोड को जनरेट किए गए और दिए गए इनपुट पर चलाता है, और हर कॉल जो लौटाती है, फेंकती है और प्रिंट करती है, उसे सहेजता है। पोर्ट तब पूरा होता है जब `gate` पास हो जाए: रिकॉर्ड किया गया हर केस मेल खाता है (एरर के टाइप समेत), और fmt, clippy, `cargo test`, `unsafe` जाँच, स्टब जाँच और पोर्ट में चिपकाए गए रिकॉर्ड किए गए जवाबों की जाँच, सब पास होते हैं। एरर मैसेज डिफ़ॉल्ट रूप से अनदेखे किए जाते हैं। `record --messages` के बाद हर `diff` और `gate` में उनकी तुलना होती है। Go और Swift, `--messages` हो या न हो, मैसेज की तुलना करते हैं, सिवाय Swift traps के। आपके अपने टेस्ट भी चलते हैं।
+
+**यह प्रमाण नहीं है।** Oxidise जाँचता है कि port उन cases पर मूल प्रोग्राम से मेल खाता है जो उसने चलाए। [Anneal](https://github.com/google/anneal) Rust कोड को एक spec के विरुद्ध सिद्ध करता है, जैसे कि `unsafe` कोड में undefined behavior नहीं है। जो port `unsafe` रखता है वह दोनों पा सकता है: Anneal इंस्टॉल हो तो `gate` उसे चलाता है और एक `anneal` लाइन दिखाता है।
+
+**आपके टेस्ट केस बन जाते हैं।** `record --from-tests -- npx jest` (या `pytest`) मूल कोड का अपना टेस्ट सूट चलाता है और यूनिट को की गई हर कॉल रिकॉर्ड करता है। `--pin-clock` दोनों तरफ़ घड़ी और रैंडम नंबर तय कर देता है, ताकि तारीख़ पर निर्भर कोड भी मेल खा सके।
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-app-dark.svg">
+    <img src="assets/how-it-works-app-light.svg" width="880" alt="पूरे ऐप को पोर्ट करना: analyze योजना बनाता है, फ़ैसले आप करते हैं, app record उसका असली व्यवहार रिकॉर्ड करता है, front door मूल कोड के आगे Rust चलाता है, यूनिट एक-एक करके आते हैं जब तक कुछ भी मूल कोड पर वापस न जाए, फिर lift एक शुद्ध Rust ऐप छोड़ता है">
+  </picture>
+</p>
+
+**पूरे ऐप: CLI और सर्वर।** `app record` एक CLI (exit code, stdout, stderr, लिखी गई फ़ाइलें) को रिकॉर्ड करता है, या `--http` के साथ हर रिक्वेस्ट पर सर्वर के जवाब। `app front-door` `rust/app` बनाता है, एक Rust बाइनरी जो एंट्री पॉइंट संभालती है और जो कुछ अभी पोर्ट नहीं हुआ वह सब मूल कोड को सौंप देती है। `app wire` यूनिटों को एक-एक करके ले आता है, fallback दर शून्य तक गिरने के दौरान `app replay` को 100% पर रहना होता है, और `app lift` एक शुद्ध Rust ऐप छोड़ता है।
+
+**साइड इफ़ेक्ट भी गिने जाते हैं।** जो पोर्ट webhook या ईमेल भेजना भूल जाए, उसे फ़ेल होना चाहिए। `app record --effects http,smtp` (या `--effect-env WEBHOOK_URL=http-url`) ऐप को ऐसे लोकल विकल्पों की ओर मोड़ता है जो हर बाहर जाने वाली कॉल और मेल रिकॉर्ड करते हैं, और `--db-dump "sqlite3 app.db .dump"` हर रिक्वेस्ट के बाद डेटाबेस रिकॉर्ड करता है; replay जाँचता है कि पोर्ट भी वही करता है।
+
+**`app lift` किसका इंतज़ार करता है।** `oxidise obligations <repo>` बताता है कि मूल कोड क्या-क्या देता है (exports, कमांड, flags, routes, environment variables, वे जगहें जहाँ वह जानबूझकर फ़ेल होता है), और `--evidence` हर आइटम को उन रिकॉर्ड किए गए केसों से जोड़ता है जो उसे चलाते हैं। `obligations --check` बताता है कि `app lift` को अब भी क्या रोक रहा है: ऐसा आइटम जिसे कोई केस नहीं चलाता, ऐसी family जिसकी किसी ने पुष्टि नहीं की, `...` लाइन वाली expected फ़ाइल, front door का ऐसा fallback जिसे कोई केस नहीं समझाता। सिर्फ़ exports की पूरी सूची बन सकती है; बाकी वह है जो detectors पहचानते हैं, और कोई इंसान उसकी पुष्टि करता है (`obligations attest`) या किसी आइटम को कारण बताकर छोड़ देता है (`obligations waive`); हर फ़ैसला एक ADR लिखता है। MCP सर्वर `obligations`, `obligations_check` और `obligations_fallbacks` देता है; पहले दो सिर्फ़ पढ़ते हैं, तीसरा सिर्फ़ तब लिखता है जब उसे `write` या `inputs` दिया जाए, और इनमें से कोई भी न कुछ छोड़ता है, न पुष्टि करता है, न किसी केस को किसी obligation से बाँधता है: फ़ैसला आप पर छोड़ा गया है। पुराने release से बना पोर्ट अपने अगले `app lift` पर तब तक रुका रहता है जब तक `obligations <repo> --check` कुछ भी सूची में दिखाता है।
+
+**मूल कोड बदलता रहता है?** `app drift` मूल कोड को उसकी रिकॉर्डिंग के सामने फिर से चलाता है और बताता है कि अब क्या अलग जवाब देता है, और [GitHub Action](install.md#in-ci) हर push पर `gate` चलाता है।
+
+**फ़ैसले आप करते हैं।** जब आप पोर्ट का व्यवहार सुधारते हैं, तो `rules --add "<rule>"` उसे सहेज लेता है, और बाद का हर एजेंट प्रॉम्प्ट उसे शामिल करता है। oxidise जो कुछ लिखता है, वह सब `<repo>/rust/` में रहता है।
+
+**रिपोर्ट या माइग्रेशन, आप चुनें।** `analyze` और `profile` सिर्फ़ रिपोर्ट करते हैं: क्या पोर्ट करना है उसकी प्राथमिकता के क्रम में योजना, और असली वर्कलोड में कौन सा हिस्सा सबसे ज़्यादा समय लेता है। ये साधारण कमांड हैं, इसलिए रिपोर्ट में कोई टोकन खर्च नहीं होता। `go` एक यूनिट माइग्रेट करता है: सबसे ज़्यादा समय लेने वाले फ़ंक्शन के लिए ब्रिज बनाता है, उसे रिकॉर्ड करता है, पोर्ट आपके एजेंट को सौंपता है, फिर उसे बिल्ड करता है, diff करता है और `gate` से गुज़ारता है, और सब कुछ मेल खाने पर ही उसे चालू करता है। `go` को `profile` चाहिए, इसलिए यह TS/JS, Python, Go, Ruby और Java के लिए चलता है; TS/JS और Python में यह यूनिट को वहीं चालू करता है (`disable` उसे फिर से बंद करता है), और बाकी भाषाओं में `gate` और `bench` के बाद रुक जाता है। PowerShell यूनिट हाथ से `bridge`, `record`, `diff`, `gate` और `enable` से गुज़रती हैं: `profile` PowerShell नहीं चलाता।
+
+**एक रन में कितना समय लगता है।** एक `go` रन एक यूनिट पोर्ट करता है, ज़्यादा से ज़्यादा `--rounds` एजेंट टर्न में (डिफ़ॉल्ट 3): एक पोर्ट के लिए, फिर हर फ़ेल हुए diff या gate के लिए एक। पूरा ऐप हर यूनिट के लिए एक रन है, इसलिए आप किसी भी रन के बाद रुक सकते हैं।
+
+**योजना के लिए सस्ता मॉडल, पोर्ट के लिए मज़बूत मॉडल।** योजना को किसी मॉडल की ज़रूरत नहीं। पोर्ट के लिए कोई भी एजेंट कमांड दें: `oxidise go --agent "claude --model <model>" -- <workload>`।
+
+**एजेंट।** `oxidise setup` इसे Claude Code, Codex, Cursor, Gemini CLI और OpenCode में जोड़ता है। कोई भी दूसरा MCP क्लाइंट `oxidise mcp` चला सकता है, और स्किल `npx skills add Team-Chappal/oxidise` से अलग से भी इंस्टॉल होती है ([इंस्टॉल](install.md) देखें)।
+
+## Shopify ने यह कैसे किया
+
+Shopify ने अपना Storefront Renderer लगभग 90 दिनों में Ruby से Rust में दोबारा लिखा, ठीक Black Friday से पहले। Rust एजेंटों ने लिखा, और Ruby के व्यवहार के सहेजे गए उदाहरणों (वे इन्हें spec कहते हैं) ने हर बदलाव को परखा: [90 days to Black Friday](https://shopify.engineering/rust) (Logan Martel, दिसंबर 2026)। लेख के आंकड़े:
+
+- पहले दिन 20 spec पास हुए, अंत तक 34,000 से ज़्यादा;
+- Black Friday तक लगभग 20,000 PR merge हुए;
+- Ruby के मुकाबले आधा CPU और आधा median response time, और median server response time 48% घटा;
+- Black Friday और Cyber Monday के पाँच दिनों में लगभग 350 अरब requests, एक भी incident के बिना।
+
+Shopify ने Oxidise का इस्तेमाल नहीं किया। यह वही तरीका है, आपके ऐप के लिए तैयार: रिकॉर्ड किए गए case ही spec हैं, `diff`, `gate` और `app replay` हर बदलाव को लोकल परखते हैं, `fuzz --keep`, `shadow` और `app shadow --keep` वे case ढूंढते हैं जो किसी ने नहीं लिखे, और front door एक kill switch के साथ एक बार में एक यूनिट आगे बढ़ाता है। उनका लेख क्या सिखाता है और हर हिस्सा कौन सी कमांड करती है: [porting गाइड](porting-guide.md) और [rollout](rollout.md)।
+
+## भाषाएँ
+
+| भाषा | स्थिति | किस पर जाँचा गया |
+| --- | --- | --- |
+| TypeScript/JavaScript | सत्यापित | ESLint, Prettier, json-server, Fuse.js, vercel/ms, Maskito |
+| Python | सत्यापित | CPython का `colorsys` (2,400/2,400 केस) |
+| Go | सत्यापित | Go का `path` (2,642/2,642) |
+| Ruby | सत्यापित | Ruby 3.3 का `shellwords` (1,617/1,617) |
+| Java | सत्यापित | एक facade के पीछे JDK 21 (4,492/4,492) |
+| C | सत्यापित | ffmpeg का libavutil, glibc |
+| C# | सत्यापित | Google.Protobuf (2,941/2,941) |
+| PHP | सत्यापित | PEAR `XML_Util` (1,838/1,838) |
+| Kotlin | परीक्षित | इस रिपॉज़िटरी के fixtures; एक TV पर Android, 291 में से 279 केस मेल खाए, 12 की जाँच अभी नहीं हुई |
+| PowerShell | परीक्षित | इस रिपॉज़िटरी के fixtures |
+| Swift | परीक्षित | इस रिपॉज़िटरी के fixtures |
+
+**सत्यापित** का मतलब है किसी और के लिखे असली कोड पर शुरू से आख़िर तक पोर्ट किया गया; **परीक्षित** का मतलब है इस रिपॉज़िटरी के fixtures पर चलने वाले टेस्ट से कवर किया गया। हर रन, तारीख़ों और जाँच के तरीके के साथ: [STATUS.md](STATUS.md)।
+
+## कमांड
+
+| कमांड | क्या करता है |
+| --- | --- |
+| `oxidise go -- <workload>` | प्रोफ़ाइल करता है, सबसे ज़्यादा समय लेने वाले फ़ंक्शन का ब्रिज बनाता है, उसे रिकॉर्ड करता है, पोर्ट आपके एजेंट को सौंपता है, gate से गुज़ारता है, चालू करता है |
+| `oxidise analyze <repo>` | प्राथमिकता के क्रम में माइग्रेशन योजना: यूनिट, तैयारी, जोखिम, निर्भरताएँ |
+| `oxidise profile <repo> -- <workload>` | असली वर्कलोड में कौन सा हिस्सा सबसे ज़्यादा समय लेता है, और क्या पोर्ट या बैच करना है |
+| `oxidise bridge <repo> <unit>` | एक यूनिट के लिए बाइंडिंग वाला Rust crate, स्टब `src/port.rs` में |
+| `oxidise record <crate>` | मूल कोड जो लौटाता है, फेंकता है और प्रिंट करता है उसे रिकॉर्ड करता है (`--inputs`, `--from-tests`, `--pin-clock`) |
+| `oxidise explore <crate>` | क्लास जिस भी स्थिति तक पहुँचती है, हर एक अपने सबसे छोटे कॉल क्रम से (`--dot` ग्राफ़ बनाता है) |
+| `oxidise diff <crate>` | रिकॉर्ड किया गया हर केस Rust मॉड्यूल के सामने फिर से चलाता है |
+| `oxidise bench <crate>` | रिकॉर्ड किए गए केस पर मूल कोड और Rust का समय मापता है, ब्रिज समेत |
+| `oxidise fuzz <crate>` | दोनों तरफ़ नए इनपुट: जो रिकॉर्डिंग में नहीं आया |
+| `oxidise gate <crate>` | पूरा होने की परिभाषा |
+| `oxidise selftest` | एक अस्थायी फ़ोल्डर में गलत पोर्ट रखता है और जाँचता है कि `diff` और `gate` हर एक को अस्वीकार करें |
+| `oxidise enable` / `disable <crate>` | कॉल करने वालों को Rust पर ले जाता है, या वापस |
+| `oxidise report <crate>` | `REPORT.md` और pull request के लिए एक कार्ड |
+| `oxidise app record` / `front-door` / `wire` / `replay` / `lift` / `drift` | पूरी CLI या सर्वर पोर्ट करता है |
+| `oxidise obligations <repo>` | मूल कोड क्या-क्या देता है, और `--check` के साथ `app lift` को अब भी क्या रोक रहा है |
+| `oxidise result <id>` | इतने बड़े नतीजे का हिस्सा पढ़ता है जो पूरा नहीं दिया जा सकता (`--detail summary` या `auto` उसे रखता है), JSON pointer, `--match` और पेजों से |
+| `oxidise rules <repo> --add "<rule>"` | आपका सुधारा हुआ व्यवहार, बाद के हर पोर्ट में रखा जाता है |
+| `oxidise map <repo>` | हर यूनिट, उसका crate, केस और आख़िरी diff |
+| `oxidise cases <crate>` | हर फ़ंक्शन के लिए: केस, कितने केसों ने त्रुटि फेंकी, सबसे आम त्रुटियाँ; `--stats` हर आर्ग्युमेंट और परिणाम के मान-प्रकार जोड़ता है; `--minimize` उन केसों की सूची देता है जो कुछ नया नहीं जोड़ते |
+| `oxidise log <repo>` | हर चालू या बंद करना, हर wire, lift और gate नतीजा, `rust/audit.jsonl` से |
+| `oxidise setup` / `doctor` / `mcp` | एजेंटों के लिए इंस्टॉल, रनटाइम जाँच, MCP सर्वर |
+
+## लाइसेंस
+
+[MIT](../LICENSE-MIT) © Oxidise contributors। आपकी रिपॉज़िटरी में पोर्ट और जनरेट किया गया कोड
+आपका है।

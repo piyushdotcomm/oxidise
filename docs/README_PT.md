@@ -1,0 +1,151 @@
+<p align="center">
+  <a href="https://oxidise.dev/">
+    <img src="assets/logo.png" width="140" height="140" alt="O caranguejo do oxidise">
+  </a>
+</p>
+
+<h1 align="center">Oxidise</h1>
+
+<p align="center">
+Reescreva a sua aplicação em Rust e prove que continua a comportar-se da mesma forma.
+</p>
+
+<p align="center"><b>Documentação:</b> <a href="https://oxidise.dev/pt">https://oxidise.dev/pt</a></p>
+
+<p align="center"><a href="translations.md">🌐 Outros idiomas</a></p>
+
+<p align="center"><sub>Esta tradução é mantida pela comunidade e pode estar desatualizada em relação ao <a href="../README.md">README em inglês</a>.</sub></p>
+
+## Patrocinadores
+
+## Início rápido
+
+Cole isto no seu agente de código:
+
+```text
+Install Oxidise with npm i -g oxidise, then run oxidise setup. Run oxidise go -- <slow command of this app> and finish the port until oxidise gate passes.
+```
+
+Ou instale você mesmo:
+
+```sh
+cargo install oxidise   # ou: npm install -g oxidise
+oxidise setup           # adiciona-o ao Claude Code, Codex, Cursor, Gemini CLI e OpenCode
+oxidise doctor          # verifica os runtimes de que o seu original precisa, com a correção para cada um
+```
+
+Ou com um gerenciador de pacotes (o `.deb` vem em cada release; mais em [instalação](install.md#package-managers)):
+
+```sh
+brew install Team-Chappal/tap/oxidise                              # macOS, Linux
+scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
+scoop install team-chappal/oxidise
+sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
+nix run github:Team-Chappal/oxidise                                # Nix
+```
+
+> [!WARNING]
+> A gravação executa o código real do original. Trabalhe numa cópia e aponte um servidor para uma base de dados de teste.
+> `record --sandbox` e `app record --sandbox` executam-no sem rede, com o repositório só de leitura e com um limite de CPU (sandbox-exec no macOS, bubblewrap no Linux; `doctor` verifica se está disponível). Não há limite de memória no macOS, e o caminho do Linux ainda não foi executado (veja [STATUS.md](STATUS.md)).
+
+> [!TIP]
+> **Agentes:** leiam [oxidise.dev/llms.txt](https://oxidise.dev/llms.txt) para os passos de instalação, todos os comandos e o fluxo de portabilidade.
+
+## Como funciona
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works/pt-dark.svg">
+    <img src="assets/how-it-works/pt-light.svg" width="880" alt="analyze planeja o que migrar; oxidise go cria a ponte, grava, deixa seu agente migrar e passa pelo gate, repetindo até todos os casos gravados coincidirem; depois enable passa as chamadas para Rust">
+  </picture>
+</p>
+
+**O que conta como concluído.** O comportamento, não os seus testes. `record` executa o original com entradas geradas e fornecidas e guarda o que cada chamada devolve, lança e imprime. Uma migração está concluída quando `gate` passa: todos os casos gravados coincidem (incluindo os tipos de erro), e fmt, clippy, `cargo test`, a verificação de `unsafe`, a verificação de stubs e a verificação de respostas gravadas coladas na migração passam todas. As mensagens de erro são ignoradas por omissão. `record --messages` compara-as em cada `diff` e `gate` posteriores. Go e Swift comparam as mensagens com ou sem `--messages`, exceto nos traps do Swift. Os seus próprios testes também são executados.
+
+**Não é uma prova formal.** O Oxidise verifica que um port corresponde ao programa original nos casos que executou. O [Anneal](https://github.com/google/anneal) prova código Rust contra uma especificação, por exemplo que código `unsafe` está livre de comportamento indefinido. Um port que mantém `unsafe` pode ter os dois: com o Anneal instalado, o `gate` o executa e mostra uma linha `anneal`.
+
+**Os seus testes tornam-se casos.** `record --from-tests -- npx jest` (ou `pytest`) executa a própria suíte do original e grava cada chamada que ela faz à unidade. `--pin-clock` fixa o relógio e os números aleatórios dos dois lados, para que o código que depende da data possa coincidir.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-app-dark.svg">
+    <img src="assets/how-it-works-app-light.svg" width="880" alt="Migrar uma aplicação inteira: analyze planeia-a, você toma as decisões, app record capta o seu comportamento real, a porta de entrada executa Rust à frente do original, as unidades passam uma a uma até nada recorrer ao original, e lift deixa uma aplicação em Rust puro">
+  </picture>
+</p>
+
+**Aplicações inteiras: CLIs e servidores.** `app record` grava uma CLI (código de saída, stdout, stderr, ficheiros escritos) ou, com `--http`, as respostas de um servidor a cada pedido. `app front-door` cria `rust/app`, um binário Rust que fica com o ponto de entrada e passa ao original tudo o que ainda não foi migrado. `app wire` passa as unidades uma de cada vez, `app replay` tem de se manter a 100% enquanto a taxa de fallback desce a zero, e `app lift` deixa uma aplicação em Rust puro.
+
+**Os efeitos secundários contam.** Uma migração que se esquece de enviar o webhook ou o email tem de falhar. `app record --effects http,smtp` (ou `--effect-env WEBHOOK_URL=http-url`) aponta a aplicação para substitutos locais que gravam cada chamada e cada email de saída, e `--db-dump "sqlite3 app.db .dump"` grava a base de dados depois de cada pedido; o replay verifica que a migração faz o mesmo.
+
+**O que `app lift` espera.** `oxidise obligations <repo>` lista o que o original oferece (exportações, comandos, flags, rotas, variáveis de ambiente, os pontos onde falha de propósito), e `--evidence` liga cada item aos casos gravados que o exercitam. `obligations --check` diz o que ainda bloqueia `app lift`: um item que nenhum caso exercita, uma família que ninguém atestou, um ficheiro esperado com uma linha `...`, um fallback tomado pela porta de entrada que nenhum caso explica. Só as exportações podem ser listadas por inteiro; o resto é o que os detetores reconhecem, e uma pessoa atesta-o (`obligations attest`) ou dispensa um item indicando um motivo (`obligations waive`); cada decisão escreve um ADR. O servidor MCP oferece `obligations`, `obligations_check` e `obligations_fallbacks`; os dois primeiros só leem, o terceiro só escreve quando recebe `write` ou `inputs`, e nenhum deles dispensa, atesta ou associa um caso a uma obrigação: a decisão fica a seu cargo. Uma migração feita com uma versão anterior para no seu próximo `app lift` até `obligations <repo> --check` não listar nada.
+
+**O original continua a mudar?** `app drift` reproduz o original contra a sua gravação e lista o que agora responde de forma diferente, e a [GitHub Action](install.md#in-ci) executa `gate` em cada push.
+
+**Quem decide é você.** Quando corrige o comportamento da migração, `rules --add "<rule>"` guarda-o, e cada prompt posterior ao agente inclui-o. Tudo o que o oxidise escreve fica em `<repo>/rust/`.
+
+**Relatório ou migração, você escolhe.** `analyze` e `profile` apenas relatam: um plano ordenado do que migrar e do que está quente sob uma carga real. São comandos simples, por isso o relatório não gasta tokens. `go` migra uma unidade: cria a ponte para a função mais quente, grava-a, entrega a migração ao seu agente, depois compila, compara e passa-a pelo `gate`, e só a ativa quando tudo coincide. `go` precisa de `profile`, por isso funciona para TS/JS, Python, Go, Ruby e Java; em TS/JS e Python ativa a unidade no lugar (`disable` volta a desativá-la), e nos outros para depois de `gate` e `bench`. As unidades PowerShell passam à mão por `bridge`, `record`, `diff`, `gate` e `enable`: `profile` não executa PowerShell.
+
+**Quanto tempo leva uma execução.** Uma execução de `go` migra uma unidade, com no máximo `--rounds` turnos do agente (3 por padrão): um para a migração e depois um por cada diff ou gate que falhe. Uma aplicação inteira é uma execução por unidade, por isso pode parar depois de qualquer uma.
+
+**Modelo barato para o plano, modelo forte para a migração.** O plano não precisa de modelo. Para a migração, passe qualquer comando de agente: `oxidise go --agent "claude --model <model>" -- <workload>`.
+
+**Agentes.** `oxidise setup` adiciona-o ao Claude Code, Codex, Cursor, Gemini CLI e OpenCode. Qualquer outro cliente MCP pode executar `oxidise mcp`, e a skill também se instala sozinha com `npx skills add Team-Chappal/oxidise` (veja [instalação](install.md)).
+
+## Como a Shopify fez
+
+A Shopify reescreveu o seu Storefront Renderer de Ruby para Rust em cerca de 90 dias, a tempo da Black Friday. Agentes escreveram o Rust, e exemplos guardados do comportamento do Ruby (a que chamam specs) julgaram cada alteração: [90 days to Black Friday](https://shopify.engineering/rust) (Logan Martel, dezembro de 2026). Os números do artigo:
+
+- 20 specs a passar no primeiro dia, mais de 34,000 no fim;
+- quase 20,000 PRs integrados até à Black Friday;
+- metade do CPU e metade do tempo de resposta mediano do Ruby, com o tempo de resposta mediano do servidor 48% mais baixo;
+- cerca de 350 mil milhões de pedidos nos cinco dias da Black Friday e da Cyber Monday, sem um único incidente.
+
+A Shopify não usou o Oxidise. É a mesma abordagem, empacotada para a sua app: os cases gravados são as specs, `diff`, `gate` e `app replay` julgam cada alteração localmente, `fuzz --keep`, `shadow` e `app shadow --keep` encontram os cases que ninguém escreveu, e o front door move uma unidade de cada vez, com um kill switch. O que o artigo deles ensina e que comando faz cada parte: [guia de porting](porting-guide.md) e [rollout](rollout.md).
+
+## Linguagens
+
+| Linguagem | Estado | Validado em |
+| --- | --- | --- |
+| TypeScript/JavaScript | Verificado | ESLint, Prettier, json-server, Fuse.js, vercel/ms, Maskito |
+| Python | Verificado | `colorsys` do CPython (2,400/2,400 casos) |
+| Go | Verificado | `path` do Go (2,642/2,642) |
+| Ruby | Verificado | `shellwords` do Ruby 3.3 (1,617/1,617) |
+| Java | Verificado | JDK 21 atrás de uma fachada (4,492/4,492) |
+| C | Verificado | libavutil do ffmpeg, glibc |
+| C# | Verificado | Google.Protobuf (2,941/2,941) |
+| PHP | Verificado | PEAR `XML_Util` (1,838/1,838) |
+| Kotlin | Testado | as fixtures deste repositório; Android numa TV, 279 de 291 casos coincidiram, 12 ainda não investigados |
+| PowerShell | Testado | as fixtures deste repositório |
+| Swift | Testado | as fixtures deste repositório |
+
+**Verificado** significa migrado de ponta a ponta em código real escrito por outra pessoa; **Testado** significa coberto pelos testes deste repositório em fixtures. Cada execução, com datas e a forma como foi verificada: [STATUS.md](STATUS.md).
+
+## Comandos
+
+| Comando | O que faz |
+| --- | --- |
+| `oxidise go -- <workload>` | Faz o perfil, cria a ponte para a função mais quente, grava-a, entrega a migração ao seu agente, passa-a pelo gate e ativa-a |
+| `oxidise analyze <repo>` | Plano de migração ordenado: unidades, prontidão, riscos, dependências |
+| `oxidise profile <repo> -- <workload>` | O que está quente sob uma carga real, e o que migrar ou agrupar |
+| `oxidise bridge <repo> <unit>` | Crate Rust com bindings para uma unidade, stubs em `src/port.rs` |
+| `oxidise record <crate>` | Grava o que o original devolve, lança e imprime (`--inputs`, `--from-tests`, `--pin-clock`) |
+| `oxidise explore <crate>` | Cada estado que uma classe alcança, cada um pela sua sequência de chamadas mais curta (`--dot` desenha o grafo) |
+| `oxidise diff <crate>` | Reproduz cada caso gravado contra o módulo Rust |
+| `oxidise bench <crate>` | Mede o original e o Rust nos casos gravados, ponte incluída |
+| `oxidise fuzz <crate>` | Entradas novas pelos dois lados: o que a gravação não cobriu |
+| `oxidise gate <crate>` | A definição de concluído |
+| `oxidise selftest` | Planta ports errados numa pasta temporária e verifica que `diff` e `gate` recusam cada um |
+| `oxidise enable` / `disable <crate>` | Muda os chamadores para Rust, ou de volta |
+| `oxidise report <crate>` | `REPORT.md` e um cartão para um pull request |
+| `oxidise app record` / `front-door` / `wire` / `replay` / `lift` / `drift` | Migra uma CLI ou um servidor inteiro |
+| `oxidise obligations <repo>` | O que o original oferece e, com `--check`, o que ainda bloqueia `app lift` |
+| `oxidise result <id>` | Lê parte de um resultado grande demais para ser dado inteiro (`--detail summary` ou `auto` o guarda), por JSON pointer, `--match` e páginas |
+| `oxidise rules <repo> --add "<rule>"` | Comportamento que corrigiu, mantido por cada migração posterior |
+| `oxidise map <repo>` | Cada unidade, o seu crate, casos e último diff |
+| `oxidise cases <crate>` | Por função: casos, parcela que lançou erro, erros mais frequentes; `--stats` acrescenta os tipos de valor por argumento e resultado; `--minimize` lista os casos que não acrescentam nada de novo |
+| `oxidise log <repo>` | Cada ativação ou desativação, cada resultado de wire, lift e gate, a partir de `rust/audit.jsonl` |
+| `oxidise setup` / `doctor` / `mcp` | Instalação para agentes, verificação de runtimes, servidor MCP |
+
+## Licença
+
+[MIT](../LICENSE-MIT) © Oxidise contributors. As migrações e o código gerado no seu repositório pertencem-lhe.

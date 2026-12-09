@@ -1,0 +1,153 @@
+<p align="center">
+  <a href="https://oxidise.dev/">
+    <img src="assets/logo.png" width="140" height="140" alt="Oxidise நண்டு">
+  </a>
+</p>
+
+<h1 align="center">Oxidise</h1>
+
+<p align="center">
+உங்க app-ஐ Rust-ல மாற்றி எழுதுங்க, அது பழைய மாதிரியே வேலை செய்யுதுன்னு நிரூபிங்க.
+</p>
+
+<p align="center"><b>Docs:</b> <a href="https://oxidise.dev/ta">https://oxidise.dev/ta</a></p>
+
+<p align="center"><a href="translations.md">🌐 மத்த மொழிகள்</a></p>
+
+<p align="center"><sub>இந்த மொழிபெயர்ப்பை community பராமரிக்குது; அதனால <a href="../README.md">ஆங்கில README</a>-ஐ விடக் கொஞ்சம் பின்னாடி இருக்கலாம்.</sub></p>
+
+<p align="center"><sub>உங்க safety தான் முக்கியம்: sponsors-க்கு இங்க ஒரு logo-வும் link-உம், social media-ல ஒரு shout-out-உம் கிடைக்கும். Paid recommendations இல்ல, third-party AI API resellers-க்கான setup guides-உம் இல்ல; அதனால உங்க code, keys இல்ல data-வை நீங்க தேர்வு செய்யாத இடத்துக்கு எதுவும் திருப்பி விடாது.</sub></p>
+
+## Quick start
+
+இதை உங்க coding agent-ல paste பண்ணுங்க:
+
+```text
+Install Oxidise with npm i -g oxidise, then run oxidise setup. Run oxidise go -- <slow command of this app> and finish the port until oxidise gate passes.
+```
+
+இல்லன்னா நீங்களே install பண்ணுங்க:
+
+```sh
+cargo install oxidise   # அல்லது: npm install -g oxidise
+oxidise setup           # Claude Code, Codex, Cursor, Gemini CLI மற்றும் OpenCode-ல சேர்க்கும்
+oxidise doctor          # உங்க original code-க்குத் தேவையான runtimes-ஐ check பண்ணி, ஒவ்வொண்ணுக்கும் fix சொல்லும்
+```
+
+இல்லன்னா ஒரு package manager மூலம் install பண்ணுங்க (`.deb` ஒவ்வொரு release-லயும் இருக்கு; மேலும் [install](install.md#package-managers)-ல பாருங்க):
+
+```sh
+brew install Team-Chappal/tap/oxidise                              # macOS, Linux
+scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
+scoop install team-chappal/oxidise
+sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
+nix run github:Team-Chappal/oxidise                                # Nix
+```
+
+> [!WARNING]
+> Recording உங்க original-ஓட real code-ஐ run பண்ணும். ஒரு copy-ல வேலை செய்யுங்க, server-ஐ test database கூட connect பண்ணுங்க.
+> `record --sandbox` மற்றும் `app record --sandbox` internet இல்லாம, repo-வை read-only-ஆ வச்சு, CPU limit-ஓட run ஆகும் (macOS-ல sandbox-exec, Linux-ல bubblewrap; `doctor` இதை check பண்ணும்). macOS-ல memory limit இல்ல, Linux path இன்னும் run பண்ணிப் பார்க்கல (பாருங்க [STATUS.md](STATUS.md)).
+
+> [!TIP]
+> **Agents:** install steps, எல்லா commands மற்றும் porting workflow-க்கு [oxidise.dev/llms.txt](https://oxidise.dev/llms.txt) படிங்க.
+
+## இது எப்படி வேலை செய்யுது
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works/ta-dark.svg">
+    <img src="assets/how-it-works/ta-light.svg" width="880" alt="analyze எதை port பண்ணணும்னு plan பண்ணும்; oxidise go bridge போட்டு, record பண்ணி, உங்க agent-ஐ port எழுத வச்சு gate பண்ணும், record ஆன எல்லா case-உம் match ஆகுற வரை சுழலும்; அப்புறம் enable callers-ஐ Rust-க்கு மாற்றும்">
+  </picture>
+</p>
+
+**எப்போ முடிஞ்சதா கணக்கு.** உங்க tests இல்ல, behavior தான். `record` generated மற்றும் கொடுத்த inputs-ல original code-ஐ run பண்ணி, ஒவ்வொரு call-உம் என்ன return பண்ணுது, throw பண்ணுது, print பண்ணுதுன்னு save பண்ணும். `gate` pass ஆகும்போது தான் ஒரு port முடியும்: record ஆன எல்லா case-உம் match ஆகணும் (error types-உம் சேர்த்து), கூடவே fmt, clippy, `cargo test`, `unsafe` check, stub check மற்றும் recorded answers-ஐ port-ல copy அடிச்சு வச்சிருக்காங்களான்னு பாக்குற check எல்லாம் pass ஆகணும். Default-ஆ error messages-ஐ ignore பண்ணும். `record --messages` கொடுத்தா அதுக்கப்புறம் வர்ற எல்லா `diff`, `gate`-லயும் messages compare ஆகும். Go, Swift ரெண்டும் `--messages` இருந்தாலும் இல்லாட்டியும் messages-ஐ compare பண்ணும், Swift traps மட்டும் விதிவிலக்கு. உங்க சொந்த tests-உம் run ஆகும்.
+
+**இது நிரூபணம் அல்ல.** Oxidise, தான் இயக்கிய cases-இல் port மூல நிரலுடன் பொருந்துகிறதா என்று சரிபார்க்கிறது. [Anneal](https://github.com/google/anneal) Rust குறியீட்டை ஒரு spec-க்கு எதிராக நிரூபிக்கிறது, உதாரணமாக `unsafe` குறியீட்டில் undefined behavior இல்லை என்பதை. `unsafe`-ஐ வைத்திருக்கும் port இரண்டையும் பெறலாம்: Anneal நிறுவப்பட்டிருந்தால், `gate` அதை இயக்கி ஒரு `anneal` வரியை அச்சிடுகிறது.
+
+**உங்க tests cases-ஆ மாறும்.** `record --from-tests -- npx jest` (இல்ல `pytest`) original-ஓட சொந்த test suite-ஐ run பண்ணி, அது unit-க்கு பண்ற ஒவ்வொரு call-ஐயும் record பண்ணும். `--pin-clock` ரெண்டு பக்கமும் clock-ஐயும் random numbers-ஐயும் fix பண்ணும், அதனால date-dependent code-உம் match ஆகும்.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-app-dark.svg">
+    <img src="assets/how-it-works-app-light.svg" width="880" alt="முழு app-ஐயும் port பண்றது: analyze plan பண்ணும், நீங்க decisions எடுப்பீங்க, app record அதோட real behavior-ஐ பிடிக்கும், front door original-க்கு முன்னாடி Rust-ஐ run பண்ணும், எதுவும் fallback ஆகாத வரை units ஒண்ணு ஒண்ணா மாறும், அப்புறம் lift ஒரு pure Rust app-ஐக் கொடுக்கும்">
+  </picture>
+</p>
+
+**முழு apps: CLIs மற்றும் servers.** `app record` ஒரு CLI-ஐ (exit code, stdout, stderr, எழுதுன files) இல்லன்னா `--http` கூட ஒவ்வொரு request-க்கும் server கொடுக்குற answers-ஐ record பண்ணும். `app front-door` `rust/app`-ங்கிற Rust binary-ஐ create பண்ணும்; அது entry point-ஐப் பிடிச்சு இன்னும் port ஆகாத எல்லாத்தையும் original-க்கு அனுப்பும். `app wire` units-ஐ ஒண்ணு ஒண்ணா நகர்த்தும்; fallback rate zero-க்கு குறையும்போது `app replay` 100%-லயே இருக்கணும், அப்புறம் `app lift` ஒரு pure Rust app-ஐ மட்டும் விட்டுட்டுப் போகும்.
+
+**Side effects-உம் கணக்கு.** Webhook இல்ல email அனுப்ப மறந்துடுற port fail ஆகணும். `app record --effects http,smtp` (இல்ல `--effect-env WEBHOOK_URL=http-url`) app-ஐ வெளிய போற ஒவ்வொரு call-ஐயும் mail-ஐயும் record பண்ற local stand-ins பக்கமா திருப்பி விடும்; `--db-dump "sqlite3 app.db .dump"` ஒவ்வொரு request-க்கு அப்புறமும் database-ஐ record பண்ணும்; replay port-உம் அதே மாதிரி செய்யுதான்னு check பண்ணும்.
+
+**`app lift` எதுக்காக wait பண்ணுது.** `oxidise obligations <repo>` original என்னென்ன கொடுக்குதுன்னு list பண்ணும் (exports, commands, flags, routes, environment variables, அது வேணும்னே fail ஆகுற இடங்கள்), `--evidence` ஒவ்வொரு item-ஐயும் அதை exercise பண்ற record ஆன cases கூட link பண்ணும். `obligations --check` இன்னும் `app lift`-ஐ எது block பண்ணுதுன்னு சொல்லும்: எந்த case-உம் exercise பண்ணாத item, யாருமே attest பண்ணாத family, `...` line இருக்குற expected file, front door எடுத்த ஆனா எந்த case-உம் explain பண்ணாத fallback. Exports-ஐ மட்டும் தான் முழுசா list பண்ண முடியும்; மீதி எல்லாம் detectors கண்டுபிடிக்கிறது தான், ஒரு ஆள் அதை attest பண்ணுவாங்க (`obligations attest`) இல்லன்னா ஒரு item-ஐ ஒரு காரணத்தோட waive பண்ணுவாங்க (`obligations waive`); ஒவ்வொரு decision-உம் ஒரு ADR எழுதும். MCP server `obligations`, `obligations_check`, `obligations_fallbacks` கொடுக்கும்; முதல் ரெண்டும் read மட்டும் பண்ணும், மூணாவது `write` இல்ல `inputs` கொடுத்தா மட்டும் தான் write பண்ணும், இதுல எதுவுமே waive பண்ணாது, attest பண்ணாது, ஒரு case-ஐ ஒரு obligation கூட bind-உம் பண்ணாது: decide பண்றது உங்க வேலை. பழைய release-ல பண்ண port, `obligations <repo> --check` எதுவுமே list பண்ணாத வரைக்கும் அடுத்த `app lift`-ல நின்னுடும்.
+
+**Original மாறிக்கிட்டே இருக்கா?** `app drift` original-ஐ அதோட recording மேல திருப்பி run பண்ணி இப்போ எது வித்தியாசமா பதில் சொல்லுதுன்னு list பண்ணும், அப்புறம் [GitHub Action](install.md#in-ci) ஒவ்வொரு push-லயும் `gate` run பண்ணும்.
+
+**நீங்க தான் முடிவு பண்றீங்க.** நீங்க port-ஓட behavior-ஐ திருத்தும்போது `rules --add "<rule>"` அதை save பண்ணி வச்சுக்கும், அதுக்கு அப்புறம் வர்ற ஒவ்வொரு agent prompt-லயும் அது சேர்ந்துக்கும். oxidise எழுதுற எல்லாமே `<repo>/rust/`-ல இருக்கும்.
+
+**Report இல்ல migration, நீங்க choose பண்ணுங்க.** `analyze` மற்றும் `profile` report மட்டும் தான் கொடுக்கும்: எதை port பண்ணணும்ங்கிற ranked plan, மற்றும் real workload-ல எங்க நேரம் போகுதுன்னு காட்டும். இவை normal commands, அதனால report-க்கு எந்த token-உம் செலவாகாது. `go` ஒரு unit-ஐ migrate பண்ணும்: ரொம்ப slow-ஆ இருக்கிற function-க்கு bridge போட்டு, record பண்ணி, port-ஐ உங்க agent கிட்ட கொடுத்து, அப்புறம் build, diff, gate எல்லாம் பண்ணி, எல்லாம் match ஆனா மட்டும் அதை on பண்ணும். `go`-க்கு `profile` வேணும், அதனால TS/JS, Python, Go, Ruby, Java-க்கு மட்டும் run ஆகும்; TS/JS, Python-ல unit-ஐ அங்கேயே on பண்ணும் (`disable` அதைத் திருப்பி off பண்ணும்), மத்ததுக்கு `gate`, `bench` முடிஞ்சதும் நின்னுடும். PowerShell units `bridge`, `record`, `diff`, `gate`, `enable` எல்லாத்தையும் கையால தான் போகணும்: `profile` PowerShell-ஐ run பண்ணாது.
+
+**ஒரு run எவ்வளவு நேரம் எடுக்கும்.** ஒரு `go` run ஒரு unit-ஐ port பண்ணும், அதிகபட்சமா `--rounds` agent turns-ல (default 3): port-க்கு ஒண்ணு, அப்புறம் fail ஆகுற ஒவ்வொரு diff இல்ல gate-க்கும் ஒண்ணு. ஒரு முழு app-ங்கிறது ஒவ்வொரு unit-க்கும் ஒரு run, அதனால எதுக்கு அப்புறம் வேணாலும் நீங்க நிறுத்திக்கலாம்.
+
+**Plan-க்கு cheap model, port-க்கு strong model.** Plan-க்கு எந்த model-உம் தேவையில்ல. Port-க்கு எந்த agent command வேணாலும் pass பண்ணலாம்: `oxidise go --agent "claude --model <model>" -- <workload>`.
+
+**Agents.** `oxidise setup` Claude Code, Codex, Cursor, Gemini CLI மற்றும் OpenCode-ல இதை சேர்க்கும். வேற எந்த MCP client-உம் `oxidise mcp` run பண்ணலாம்; `npx skills add Team-Chappal/oxidise` வழியா skill-ஐ தனியாவும் install பண்ணலாம் ([install](install.md) பாருங்க).
+
+## Shopify இதை எப்படி செஞ்சாங்க
+
+Shopify தங்களோட Storefront Renderer-ஐ சுமார் 90 நாள்ல Ruby-ல இருந்து Rust-க்கு மறுபடி எழுதினாங்க, Black Friday-க்கு சரியான நேரத்துல. Rust-ஐ agents எழுதினாங்க, Ruby behavior-ஓட சேமிச்ச உதாரணங்கள் (அவங்க அதை spec-னு சொல்றாங்க) ஒவ்வொரு மாற்றத்தையும் சரிபார்த்துச்சு: [90 days to Black Friday](https://shopify.engineering/rust) (Logan Martel, டிசம்பர் 2026). Article-ல இருக்கற எண்கள்:
+
+- முதல் நாள் 20 spec pass ஆச்சு, கடைசியில 34,000-க்கும் மேல;
+- Black Friday-க்குள்ள கிட்டத்தட்ட 20,000 PR merge ஆச்சு;
+- Ruby-ஐ விட பாதி CPU, பாதி median response time; median server response time 48% குறைஞ்சது;
+- Black Friday, Cyber Monday அஞ்சு நாள்ல சுமார் 350 பில்லியன் requests, ஒரு incident கூட இல்லாம.
+
+Shopify Oxidise-ஐ பயன்படுத்தல. இது அதே approach தான், உங்க app-க்காக pack பண்ணது: record பண்ண cases தான் specs, `diff`, `gate`, `app replay` ஒவ்வொரு மாற்றத்தையும் local-ஆ சரிபார்க்கும், `fuzz --keep`, `shadow`, `app shadow --keep` யாரும் எழுதாத cases-ஐ கண்டுபிடிக்கும், front door ஒரு kill switch-ஓட ஒரு நேரத்துல ஒரு unit-ஐ நகர்த்தும். அவங்க write-up என்ன கத்துக்குடுக்குது, ஒவ்வொரு பகுதியையும் எந்த command செய்யுது: [porting guide](porting-guide.md), [rollout](rollout.md).
+
+## மொழிகள்
+
+| மொழி | Status | எதுல check பண்ணோம் |
+| --- | --- | --- |
+| TypeScript/JavaScript | Verified | ESLint, Prettier, json-server, Fuse.js, vercel/ms, Maskito |
+| Python | Verified | CPython-ஓட `colorsys` (2,400/2,400 cases) |
+| Go | Verified | Go-ஓட `path` (2,642/2,642) |
+| Ruby | Verified | Ruby 3.3-ல இருந்து `shellwords` (1,617/1,617) |
+| Java | Verified | ஒரு facade பின்னாடி JDK 21 (4,492/4,492) |
+| C | Verified | ffmpeg-ஓட libavutil, glibc |
+| C# | Verified | Google.Protobuf (2,941/2,941) |
+| PHP | Verified | PEAR `XML_Util` (1,838/1,838) |
+| Kotlin | Tested | இந்த repo-வோட fixtures; ஒரு TV-ல Android, 291 cases-ல 279 match ஆச்சு, 12 இன்னும் investigate பண்ணல |
+| PowerShell | Tested | இந்த repo-வோட fixtures |
+| Swift | Tested | இந்த repo-வோட fixtures |
+
+**Verified**-ன்னா வேற யாரோ எழுதுன real code-ல end to end port பண்ணது; **Tested**-ன்னா இந்த repo-வோட tests fixtures-ல cover பண்றது. தேதிகளும் எப்படி check பண்ணோம்ங்கிற முழு விவரமும்: [STATUS.md](STATUS.md).
+
+## Commands
+
+| Command | என்ன செய்யுது |
+| --- | --- |
+| `oxidise go -- <workload>` | Profile பண்ணி, hottest function-க்கு bridge போட்டு, record பண்ணி, உங்க agent கிட்ட port கொடுத்து, gate பண்ணி, on பண்ணும் |
+| `oxidise analyze <repo>` | Ranked migration plan: units, readiness, risks, dependencies |
+| `oxidise profile <repo> -- <workload>` | Real workload-ல எங்க slow ஆகுது, எதை port இல்ல batch பண்ணணும் |
+| `oxidise bridge <repo> <unit>` | ஒரு unit-க்கான bindings கொண்ட Rust crate, `src/port.rs`-ல stubs |
+| `oxidise record <crate>` | Original என்ன return, throw மற்றும் print பண்ணுதுன்னு record பண்ணும் (`--inputs`, `--from-tests`, `--pin-clock`) |
+| `oxidise explore <crate>` | ஒரு class அடையும் ஒவ்வொரு நிலையும், ஒவ்வொன்றும் அதன் மிகச் சிறிய அழைப்பு வரிசையால் (`--dot` வரைபடத்தை வரைகிறது) |
+| `oxidise diff <crate>` | Record ஆன ஒவ்வொரு case-ஐயும் Rust module மேல replay பண்ணும் |
+| `oxidise bench <crate>` | Record ஆன cases-ல original மற்றும் Rust நேரத்தை அளக்கும், bridge உட்பட |
+| `oxidise fuzz <crate>` | ரெண்டு பக்கமும் fresh inputs: recording பிடிக்காத cases |
+| `oxidise gate <crate>` | முடிஞ்சதுக்கான definition |
+| `oxidise selftest` | தற்காலிக கோப்புறையில் தவறான போர்ட்களை வைத்து, `diff` மற்றும் `gate` ஒவ்வொன்றையும் நிராகரிக்கின்றனவா என்று சரிபார்க்கிறது |
+| `oxidise enable` / `disable <crate>` | Callers-ஐ Rust-க்கு மாத்தும், இல்ல திருப்பிப் பழையபடி ஆக்கும் |
+| `oxidise report <crate>` | `REPORT.md` மற்றும் pull request-க்கான ஒரு card |
+| `oxidise app record` / `front-door` / `wire` / `replay` / `lift` / `drift` | ஒரு முழு CLI இல்ல server-ஐ port பண்ணும் |
+| `oxidise obligations <repo>` | original என்னென்ன கொடுக்குது, `--check` கூட இன்னும் `app lift`-ஐ எது block பண்ணுது |
+| `oxidise result <id>` | முழுதாகத் தர முடியாத அளவு பெரிய முடிவின் ஒரு பகுதியைப் படிக்கிறது (`--detail summary` அல்லது `auto` அதை வைத்திருக்கும்), JSON pointer, `--match` மற்றும் பக்கங்களாக |
+| `oxidise rules <repo> --add "<rule>"` | நீங்க திருத்துன behavior, அப்புறம் வர்ற எல்லா ports-லயும் இருக்கும் |
+| `oxidise map <repo>` | ஒவ்வொரு unit, அதோட crate, cases மற்றும் கடைசி diff |
+| `oxidise cases <crate>` | ஒவ்வொரு function-க்கும்: cases, error எறிந்தவற்றின் பங்கு, அதிகம் வந்த errors; `--stats` ஒவ்வொரு argument மற்றும் முடிவுக்கும் மதிப்பு வகைகளைச் சேர்க்கும்; `--minimize` புதிதாக எதையும் சேர்க்காத cases-ஐப் பட்டியலிடும் |
+| `oxidise log <repo>` | `rust/audit.jsonl`-ல இருந்து ஒவ்வொரு on/off, wire, lift மற்றும் gate result |
+| `oxidise setup` / `doctor` / `mcp` | Agents-க்கு install, runtimes check, MCP server |
+
+## License
+
+[MIT](../LICENSE-MIT) license. © Oxidise contributors. உங்க repo-ல இருக்கும் ports மற்றும் generate ஆன code உங்களோடது.
+
+நீங்க வெளிப்படையா வேற மாதிரி சொல்லாத வரை, oxidise-ல சேர்க்க நீங்க வேண்டுமென்றே submit பண்ற எந்த contribution-உம் MIT license-ல, எந்த extra terms இல்லாம இருக்கும்.

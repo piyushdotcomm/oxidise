@@ -1,0 +1,151 @@
+<p align="center">
+  <a href="https://oxidise.dev/">
+    <img src="assets/logo.png" width="140" height="140" alt="oxidise 螃蟹">
+  </a>
+</p>
+
+<h1 align="center">Oxidise</h1>
+
+<p align="center">
+用 Rust 重寫你的應用程式，並證明它的行為依然完全相同。
+</p>
+
+<p align="center"><b>文件:</b> <a href="https://oxidise.dev/zh-tw">https://oxidise.dev/zh-tw</a></p>
+
+<p align="center"><a href="translations.md">🌐 其他語言</a></p>
+
+<p align="center"><sub>本譯文由社群維護，可能落後於<a href="../README.md">英文 README</a>。</sub></p>
+
+## 贊助商
+
+## 快速開始
+
+把這段貼到你的程式代理中：
+
+```text
+Install Oxidise with npm i -g oxidise, then run oxidise setup. Run oxidise go -- <slow command of this app> and finish the port until oxidise gate passes.
+```
+
+或者自己安裝：
+
+```sh
+cargo install oxidise   # 或： npm install -g oxidise
+oxidise setup           # 把它加入 Claude Code、Codex、Cursor、Gemini CLI 和 OpenCode
+oxidise doctor          # 檢查原始程式需要的執行環境，並附上每一項的修正方法
+```
+
+或者用套件管理器安裝（`.deb` 附在每個版本發佈中；詳見[安裝](install.md#package-managers)）：
+
+```sh
+brew install Team-Chappal/tap/oxidise                              # macOS, Linux
+scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
+scoop install team-chappal/oxidise
+sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
+nix run github:Team-Chappal/oxidise                                # Nix
+```
+
+> [!WARNING]
+> 錄製會真正執行原始程式。請在副本上操作，並讓伺服器連到測試資料庫。
+> `record --sandbox` 和 `app record --sandbox` 會在無網路、儲存庫唯讀、限制 CPU 的環境中執行它（macOS 上用 sandbox-exec，Linux 上用 bubblewrap；`doctor` 會檢查它是否可用）。macOS 上沒有記憶體限制，Linux 的路徑也還沒實際跑過（見 [STATUS.md](STATUS.md)）。
+
+> [!TIP]
+> **代理：**閱讀 [oxidise.dev/llms.txt](https://oxidise.dev/llms.txt)，了解安裝步驟、所有指令和移植流程。
+
+## 運作方式
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works/zh-tw-dark.svg">
+    <img src="assets/how-it-works/zh-tw-light.svg" width="880" alt="analyze 規劃要移植什麼；oxidise go 建立橋接、錄製、讓你的代理移植並用 gate 檢查，循環直到每個錄製的案例都相符；接著 enable 把呼叫切換到 Rust">
+  </picture>
+</p>
+
+**怎樣才算完成。** 看行為，而不是你的測試。`record` 用產生的和給定的輸入執行原始程式，儲存每次呼叫的回傳值、拋出的例外和印出的輸出。`gate` 通過時移植才算完成：每個錄製的案例都相符（包括錯誤類型），而且 fmt、clippy、`cargo test`、`unsafe` 檢查、stub 檢查，以及檢查錄製的答案是否被直接貼進移植程式碼，全部通過。錯誤訊息預設會被忽略。`record --messages` 會讓之後每次 `diff` 和 `gate` 都比較它們。Go 和 Swift 不論有沒有 `--messages` 都會比較訊息，Swift 的 trap 除外。你自己的測試也會執行。
+
+**這不是證明。** Oxidise 檢查 port 在它執行過的案例上與原始程式一致。[Anneal](https://github.com/google/anneal) 則依照規格證明 Rust 程式碼，例如 `unsafe` 程式碼沒有未定義行為。保留 `unsafe` 的 port 可以兩者兼得：安裝了 Anneal 時，`gate` 會執行它並印出一行 `anneal`。
+
+**你的測試變成案例。** `record --from-tests -- npx jest`（或 `pytest`）執行原始程式自帶的測試套件，並錄製它對該單元的每一次呼叫。`--pin-clock` 在兩邊固定時鐘和亂數，讓依賴日期的程式碼也能相符。
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-app-dark.svg">
+    <img src="assets/how-it-works-app-light.svg" width="880" alt="移植整個應用程式：analyze 做計畫，由你做決定，app record 錄製它的真實行為，前門在原始程式前面執行 Rust，單元逐個搬移，直到不再退回原始程式，最後 lift 留下一個純 Rust 應用程式">
+  </picture>
+</p>
+
+**整個應用程式：CLI 和伺服器。** `app record` 錄製一個 CLI（結束代碼、stdout、stderr、寫入的檔案），或者加上 `--http` 錄製伺服器對每個請求的回應。`app front-door` 產生 `rust/app`，這是一個接管進入點的 Rust 執行檔，會把所有尚未移植的部分交給原始程式。`app wire` 一次搬移一個單元，在退回率降到零的過程中 `app replay` 必須維持 100%，最後 `app lift` 留下一個純 Rust 應用程式。
+
+**副作用也算數。** 忘了送出 webhook 或電子郵件的移植必須失敗。`app record --effects http,smtp`（或 `--effect-env WEBHOOK_URL=http-url`）讓應用程式連到本機替身，錄製每一個對外呼叫和郵件，`--db-dump "sqlite3 app.db .dump"` 則在每個請求之後錄製資料庫；replay 會檢查移植是否做了同樣的事。
+
+**`app lift` 在等什麼。** `oxidise obligations <repo>` 列出原始程式提供的東西（匯出、命令、旗標、路由、環境變數、它刻意失敗的地方），`--evidence` 把每一項連結到涵蓋它的錄製案例。`obligations --check` 說明還有什麼在擋住 `app lift`：沒有案例涵蓋的項目、沒人認證過的類別、帶有 `...` 行的預期檔案、前門走了卻沒有案例能解釋的退回。只有匯出能完整列出；其餘是偵測器辨識出的內容，由人來認證（`obligations attest`）或附上理由豁免某一項（`obligations waive`）；每個決定都會寫一份 ADR。MCP 伺服器提供 `obligations`、`obligations_check` 和 `obligations_fallbacks`；前兩個只讀取，第三個只有在收到 `write` 或 `inputs` 時才寫入，它們都不會豁免、認證或把案例綁定到某項義務：決定權在你。用較早版本做的移植會在下一次 `app lift` 時停下，直到 `obligations <repo> --check` 什麼都不列出。
+
+**原始程式還在變？** `app drift` 以錄製結果重播原始程式，列出現在回應不同的地方，[GitHub Action](install.md#in-ci) 會在每次 push 時執行 `gate`。
+
+**由你做決定。** 當你修正移植的行為時，`rules --add "<rule>"` 會保存它，之後每個代理提示都會包含它。oxidise 寫入的所有內容都在 `<repo>/rust/` 裡。
+
+**只看報告還是直接遷移，由你決定。** `analyze` 和 `profile` 只產生報告：一份依優先順序排列的移植計畫，以及真實負載下哪些程式碼最熱。它們是一般指令，所以報告不耗費 token。`go` 遷移一個單元：為最熱的函式建立橋接，錄製它，把移植交給你的代理，接著建置、比對並執行 `gate`，只有全部相符時才啟用。`go` 需要 `profile`，所以適用於 TS/JS、Python、Go、Ruby 和 Java；在 TS/JS 和 Python 中會就地啟用單元（`disable` 可以再關閉），其他語言則在 `gate` 和 `bench` 之後停下。PowerShell 單元要手動走過 `bridge`、`record`、`diff`、`gate` 和 `enable`：`profile` 不會執行 PowerShell。
+
+**一次執行要多久。** 一次 `go` 執行移植一個單元，最多 `--rounds` 輪代理互動（預設 3）：一輪用於移植，之後每次 diff 或 gate 失敗各一輪。整個應用程式就是每個單元執行一次，所以你可以在任何一次之後停下。
+
+**計畫用便宜的模型，移植用強的模型。** 計畫不需要模型。移植時，傳入任何代理指令：`oxidise go --agent "claude --model <model>" -- <workload>`。
+
+**代理。** `oxidise setup` 會把它加到 Claude Code、Codex、Cursor、Gemini CLI 和 OpenCode 中。其他 MCP 用戶端可以執行 `oxidise mcp`，這個 skill 也可以用 `npx skills add Team-Chappal/oxidise` 單獨安裝（見[安裝](install.md)）。
+
+## Shopify 是怎麼做的
+
+Shopify 用大約 90 天把 Storefront Renderer 從 Ruby 重寫成 Rust，趕上了 Black Friday。Rust 由代理撰寫，保存下來的 Ruby 行為範例（他們稱為 spec）評判每一次變更：[90 days to Black Friday](https://shopify.engineering/rust)（Logan Martel，2026 年 12 月）。文章中的數字：
+
+- 第一天通過 20 個 spec，最後超過 34,000 個；
+- 到 Black Friday 合併了將近 20,000 個 PR；
+- CPU 只用 Ruby 的一半，回應時間中位數也只有一半，伺服器回應時間中位數下降 48%；
+- Black Friday 和 Cyber Monday 的五天內處理了約 3,500 億個請求，沒有發生任何一次 incident。
+
+Shopify 沒有使用 Oxidise。這是同一種做法，為你的應用程式打包好了：錄製的 case 就是 spec，`diff`、`gate` 和 `app replay` 在本機評判每一次變更，`fuzz --keep`、`shadow` 和 `app shadow --keep` 找出沒人寫過的 case，front door 帶著 kill switch 一次遷移一個單元。他們的文章教了什麼，以及每個部分由哪個指令完成：[移植指南](porting-guide.md)和 [rollout](rollout.md)。
+
+## 語言
+
+| 語言 | 狀態 | 檢查對象 |
+| --- | --- | --- |
+| TypeScript/JavaScript | 已驗證 | ESLint, Prettier, json-server, Fuse.js, vercel/ms, Maskito |
+| Python | 已驗證 | CPython 的 `colorsys`（2,400/2,400 個案例） |
+| Go | 已驗證 | Go 的 `path`（2,642/2,642） |
+| Ruby | 已驗證 | Ruby 3.3 的 `shellwords`（1,617/1,617） |
+| Java | 已驗證 | 置於 facade 之後的 JDK 21（4,492/4,492） |
+| C | 已驗證 | ffmpeg 的 libavutil、glibc |
+| C# | 已驗證 | Google.Protobuf (2,941/2,941) |
+| PHP | 已驗證 | PEAR `XML_Util` (1,838/1,838) |
+| Kotlin | 已測試 | 本儲存庫的測試 fixture；Android 在一台電視上，291 個案例中 279 個相符，12 個尚未調查 |
+| PowerShell | 已測試 | 本儲存庫的測試 fixture |
+| Swift | 已測試 | 本儲存庫的測試 fixture |
+
+**已驗證** 指在別人寫的真實程式碼上完成了端到端移植；**已測試** 指由本儲存庫針對 fixture 的測試涵蓋。每次執行的日期和檢查方式：[STATUS.md](STATUS.md)。
+
+## 指令
+
+| 指令 | 作用 |
+| --- | --- |
+| `oxidise go -- <workload>` | 分析效能，為最熱的函式建立橋接，錄製它，把移植交給你的代理，執行 gate，然後啟用 |
+| `oxidise analyze <repo>` | 依優先順序排列的遷移計畫：單元、就緒程度、風險、相依套件 |
+| `oxidise profile <repo> -- <workload>` | 真實負載下哪些程式碼最熱，以及哪些該移植或批次呼叫 |
+| `oxidise bridge <repo> <unit>` | 含單一單元綁定的 Rust crate，stub 在 `src/port.rs` |
+| `oxidise record <crate>` | 錄製原始程式的回傳值、拋出的例外和印出的輸出（`--inputs`、`--from-tests`、`--pin-clock`） |
+| `oxidise explore <crate>` | 類別能到達的每個狀態，各自依最短呼叫序列列出（`--dot` 畫出狀態圖） |
+| `oxidise diff <crate>` | 用 Rust 模組重播每個錄製的案例 |
+| `oxidise bench <crate>` | 在錄製的案例上為原始程式和 Rust 計時，包含橋接開銷 |
+| `oxidise fuzz <crate>` | 給兩邊餵新的輸入：找出錄製沒有涵蓋的部分 |
+| `oxidise gate <crate>` | 完成的定義 |
+| `oxidise selftest` | 在暫存資料夾中放入錯誤的移植，並檢查 `diff` 和 `gate` 是否都會拒絕 |
+| `oxidise enable` / `disable <crate>` | 把呼叫端切換到 Rust，或切回去 |
+| `oxidise report <crate>` | `REPORT.md` 和一張用於 pull request 的卡片 |
+| `oxidise app record` / `front-door` / `wire` / `replay` / `lift` / `drift` | 移植整個 CLI 或伺服器 |
+| `oxidise obligations <repo>` | 原始程式提供的東西，加上 `--check` 時說明還有什麼在擋住 `app lift` |
+| `oxidise result <id>` | 讀取一個大到無法整體回傳的結果的一部分（`--detail summary` 或 `auto` 會保存它），依 JSON pointer、`--match` 與分頁 |
+| `oxidise rules <repo> --add "<rule>"` | 你修正過的行為，之後每次移植都會保留 |
+| `oxidise map <repo>` | 每個單元、它的 crate、案例和最近一次 diff |
+| `oxidise cases <crate>` | 依函式：案例數、拋出例外的比例、最常見的錯誤；`--stats` 加上每個參數與結果的值類型；`--minimize` 列出沒有帶來新內容的案例 |
+| `oxidise log <repo>` | 每一次啟用或關閉，以及每個 wire、lift 和 gate 的結果，來自 `rust/audit.jsonl` |
+| `oxidise setup` / `doctor` / `mcp` | 為代理安裝、檢查執行環境、MCP 伺服器 |
+
+## 授權條款
+
+[MIT](../LICENSE-MIT) © Oxidise contributors。你在自己儲存庫中產生的移植程式碼與產物均歸你所有。

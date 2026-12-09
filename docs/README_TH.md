@@ -1,0 +1,153 @@
+<p align="center">
+  <a href="https://oxidise.dev/">
+    <img src="assets/logo.png" width="140" height="140" alt="The Oxidise crab">
+  </a>
+</p>
+
+<h1 align="center">Oxidise</h1>
+
+<p align="center">
+เขียนแอปของคุณใหม่ด้วย Rust และพิสูจน์ว่าพฤติกรรมการทำงานยังคงเหมือนเดิมทุกประการ
+</p>
+
+<p align="center"><b>เอกสารคู่มือ:</b> <a href="https://oxidise.dev/">https://oxidise.dev/</a></p>
+
+<p align="center"><a href="translations.md">🌐 ภาษาอื่น</a></p>
+
+<p align="center"><sub>คำแปลนี้ดูแลโดยชุมชน และอาจอัปเดตช้ากว่า <a href="../README.md">README ภาษาอังกฤษ</a></sub></p>
+
+## ผู้สนับสนุน
+
+<p align="center"><sub>ความปลอดภัยของคุณมาเป็นอันดับแรก: ผู้สนับสนุนจะได้รับโลโก้และลิงก์ในส่วนนี้ และการขอบคุณบนโซเชียลมีเดีย ไม่มีการรับเงินเพื่อเชียร์สินค้าและไม่มีคู่มือแนะนำผู้ให้บริการ AI API ภายนอก ดังนั้นจะไม่มีสิ่งใดในนี้ชี้นำโค้ด คีย์ หรือข้อมูลของคุณไปยังที่ที่คุณไม่ได้เลือก</sub></p>
+
+## เริ่มต้นอย่างรวดเร็ว
+
+วางข้อความนี้ลงในเอเจนต์เขียนโค้ดของคุณ:
+
+```text
+Install Oxidise with npm i -g oxidise, then run oxidise setup. Run oxidise go -- <slow command of this app> and finish the port until oxidise gate passes.
+```
+
+หรือติดตั้งเอง:
+
+```sh
+cargo install oxidise   # หรือ: npm install -g oxidise
+oxidise setup           # เพิ่มเข้าไปใน Claude Code, Codex, Cursor, Gemini CLI และ OpenCode
+oxidise doctor          # ตรวจรันไทม์ที่โค้ดต้นฉบับของคุณต้องใช้ พร้อมวิธีแก้สำหรับแต่ละตัว
+```
+
+หรือติดตั้งด้วยตัวจัดการแพ็กเกจ (ไฟล์ `.deb` แนบมากับทุก รีลีส ดูเพิ่มเติมที่ [การติดตั้ง](install.md#package-managers)):
+
+```sh
+brew install Team-Chappal/tap/oxidise                              # macOS, Linux
+scoop bucket add team-chappal https://github.com/Team-Chappal/scoop-bucket  # Windows
+scoop install team-chappal/oxidise
+sudo apt install ./oxidise_*_amd64.deb                           # Debian, Ubuntu
+nix run github:Team-Chappal/oxidise                                # Nix
+```
+
+> [!WARNING]
+> การบันทึกจะรันโค้ดจริงของต้นฉบับ ให้ทำงานบนสำเนา และชี้เซิร์ฟเวอร์ไปที่ฐานข้อมูลทดสอบ
+> `record --sandbox` และ `app record --sandbox` รันโดยไม่มีเครือข่าย รีโปเป็นแบบอ่านอย่างเดียว และจำกัด CPU (sandbox-exec บน macOS, bubblewrap บน Linux; `doctor` ตรวจว่ามีหรือไม่) บน macOS ไม่มีการจำกัดหน่วยความจำ และเส้นทางบน Linux ยังไม่เคยรันจริง (ดู [STATUS.md](STATUS.md))
+
+> [!TIP]
+> **สำหรับเอเจนต์:** อ่าน [oxidise.dev/llms.txt](https://oxidise.dev/llms.txt) เพื่อดูขั้นตอนติดตั้ง คำสั่งทั้งหมด และขั้นตอนการพอร์ต
+
+## วิธีการทำงาน
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works/th-dark.svg">
+    <img src="assets/how-it-works/th-light.svg" width="880" alt="analyze วางแผนว่าจะพอร์ตอะไร oxidise go สร้างบริดจ์ บันทึก ให้เอเจนต์ของคุณพอร์ต และตรวจด้วย gate วนซ้ำจนทุกเคสที่บันทึกไว้ตรงกัน จากนั้น enable สลับการเรียกไปใช้ Rust">
+  </picture>
+</p>
+
+**อะไรนับว่าเสร็จ** พฤติกรรม ไม่ใช่เทสต์ของคุณ `record` รันโค้ดต้นฉบับกับอินพุตที่สร้างขึ้นและอินพุตที่กำหนดให้ แล้วบันทึกสิ่งที่แต่ละการเรียกคืนค่า โยนออกมา และพิมพ์ออกมา การพอร์ตถือว่าเสร็จเมื่อ `gate` ผ่าน: ทุกเคสที่บันทึกไว้ตรงกัน (รวมถึงชนิดของ error) และ fmt, clippy, `cargo test`, การตรวจ `unsafe`, การตรวจ stub และการตรวจว่ามีคำตอบที่บันทึกไว้ถูกแปะลงในโค้ดที่พอร์ตหรือไม่ ผ่านทั้งหมด ข้อความ error จะถูกข้ามไปโดยค่าเริ่มต้น `record --messages` จะเปรียบเทียบข้อความเหล่านี้ใน `diff` และ `gate` ทุกครั้งหลังจากนั้น Go และ Swift เปรียบเทียบข้อความเสมอไม่ว่าจะใส่ `--messages` หรือไม่ ยกเว้น trap ของ Swift เทสต์ของคุณเองก็รันด้วย
+
+**ไม่ใช่การพิสูจน์** Oxidise ตรวจว่า port ตรงกับโปรแกรมต้นฉบับในเคสที่รันแล้ว ส่วน [Anneal](https://github.com/google/anneal) พิสูจน์โค้ด Rust เทียบกับ spec เช่น โค้ด `unsafe` ไม่มี undefined behavior port ที่ยังมี `unsafe` ใช้ได้ทั้งสองอย่าง: เมื่อติดตั้ง Anneal แล้ว `gate` จะรันมันและพิมพ์บรรทัด `anneal`
+
+**เทสต์ของคุณกลายเป็นเคส** `record --from-tests -- npx jest` (หรือ `pytest`) รันชุดเทสต์ของต้นฉบับเอง และบันทึกทุกการเรียกที่ชุดเทสต์ทำกับยูนิต `--pin-clock` ตรึงนาฬิกาและตัวเลขสุ่มทั้งสองฝั่ง โค้ดที่ขึ้นกับวันที่จึงตรงกันได้
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-app-dark.svg">
+    <img src="assets/how-it-works-app-light.svg" width="880" alt="การพอร์ตทั้งแอป: analyze วางแผน คุณเป็นคนตัดสินใจ app record บันทึกพฤติกรรมจริง front door รัน Rust ไว้หน้าต้นฉบับ ย้ายยูนิตมาทีละตัวจนไม่มีอะไรต้องย้อนกลับไปที่ต้นฉบับ แล้ว lift จะเหลือแอป Rust ล้วน">
+  </picture>
+</p>
+
+**ทั้งแอป: CLI และเซิร์ฟเวอร์** `app record` บันทึก CLI (exit code, stdout, stderr, ไฟล์ที่เขียน) หรือเมื่อใช้ `--http` จะบันทึกคำตอบของเซิร์ฟเวอร์ต่อทุกคำขอ `app front-door` สร้างโครง `rust/app` ซึ่งเป็นไบนารี Rust ที่ถือจุดเริ่มต้นของโปรแกรม และส่งทุกอย่างที่ยังไม่ได้พอร์ตต่อให้ต้นฉบับ `app wire` ย้ายยูนิตมาทีละตัว `app replay` ต้องอยู่ที่ 100% ขณะที่อัตรา fallback ลดลงจนเป็นศูนย์ และ `app lift` จะเหลือแอป Rust ล้วน
+
+**ผลข้างเคียงก็นับ** การพอร์ตที่ลืมส่ง webhook หรืออีเมลต้องไม่ผ่าน `app record --effects http,smtp` (หรือ `--effect-env WEBHOOK_URL=http-url`) ชี้แอปไปที่ตัวแทนในเครื่องที่บันทึกทุกการเรียกและอีเมลขาออก และ `--db-dump "sqlite3 app.db .dump"` บันทึกฐานข้อมูลหลังทุกคำขอ แล้ว replay จะตรวจว่าโค้ดที่พอร์ตทำแบบเดียวกัน
+
+**`app lift` รออะไรอยู่** `oxidise obligations <repo>` แสดงรายการสิ่งที่ต้นฉบับมีให้ (export, คำสั่ง, flag, route, ตัวแปรสภาพแวดล้อม, จุดที่มันตั้งใจให้ล้มเหลว) และ `--evidence` เชื่อมแต่ละรายการเข้ากับเคสที่บันทึกไว้ซึ่งทดสอบรายการนั้น `obligations --check` บอกว่าอะไรยังขวาง `app lift` อยู่ ได้แก่ รายการที่ไม่มีเคสไหนทดสอบ กลุ่มที่ยังไม่มีใครรับรอง ไฟล์ที่คาดหวังซึ่งมีบรรทัด `...` และ fallback ที่ front door ใช้แต่ไม่มีเคสไหนอธิบาย มีเพียง export ที่แสดงรายการได้ครบ ส่วนที่เหลือคือสิ่งที่ตัวตรวจจับรู้จัก และต้องมีคนรับรอง (`obligations attest`) หรือยกเว้นรายการพร้อมเหตุผล (`obligations waive`) ทุกการตัดสินใจจะเขียน ADR หนึ่งฉบับ เซิร์ฟเวอร์ MCP มี `obligations`, `obligations_check` และ `obligations_fallbacks` สองตัวแรกอ่านอย่างเดียว ตัวที่สามเขียนเฉพาะเมื่อได้รับ `write` หรือ `inputs` และไม่มีตัวไหนยกเว้น รับรอง หรือผูกเคสเข้ากับข้อผูกพัน การตัดสินใจเป็นของคุณ การพอร์ตที่ทำด้วยรีลีสก่อนหน้าจะหยุดที่ `app lift` ครั้งถัดไป จนกว่า `obligations <repo> --check` จะไม่แสดงรายการอะไรเลย
+
+**ต้นฉบับยังเปลี่ยนอยู่เรื่อย ๆ?** `app drift` รันต้นฉบับซ้ำเทียบกับสิ่งที่บันทึกไว้ และแสดงรายการสิ่งที่ตอนนี้ตอบต่างไป ส่วน [GitHub Action](install.md#in-ci) รัน `gate` ทุกครั้งที่ push
+
+**คุณเป็นคนตัดสินใจ** เมื่อคุณแก้พฤติกรรมของโค้ดที่พอร์ต `rules --add "<rule>"` จะเก็บไว้ และพรอมต์ของเอเจนต์ทุกครั้งหลังจากนั้นจะใส่มันด้วย ทุกอย่างที่ oxidise เขียนอยู่ใน `<repo>/rust/`
+
+**รายงานหรือย้ายจริง คุณเลือกได้** `analyze` และ `profile` แค่รายงาน: แผนที่จัดลำดับว่าควรพอร์ตอะไร และส่วนไหนร้อนที่สุดภายใต้งานจริง ทั้งสองเป็นคำสั่งธรรมดา รายงานจึงไม่เสียโทเค็นเลย `go` ย้ายทีละหนึ่งยูนิต: สร้างบริดจ์ให้ฟังก์ชันที่ร้อนที่สุด บันทึกมัน ส่งงานพอร์ตให้เอเจนต์ของคุณ จากนั้น build, diff และรัน `gate` แล้วเปิดใช้เฉพาะเมื่อทุกอย่างตรงกัน `go` ต้องใช้ `profile` จึงรันได้กับ TS/JS, Python, Go, Ruby และ Java โดยใน TS/JS และ Python จะเปิดใช้ยูนิตในที่เดิม (`disable` ปิดกลับได้) ส่วนภาษาอื่นจะหยุดหลัง `gate` และ `bench` ยูนิต PowerShell ต้องผ่าน `bridge`, `record`, `diff`, `gate` และ `enable` ด้วยมือ เพราะ `profile` ไม่รัน PowerShell
+
+**การรันหนึ่งครั้งใช้เวลาแค่ไหน** การรัน `go` หนึ่งครั้งพอร์ตหนึ่งยูนิต โดยใช้เอเจนต์ไม่เกิน `--rounds` รอบ (ค่าเริ่มต้น 3): หนึ่งรอบสำหรับการพอร์ต แล้วอีกหนึ่งรอบต่อ diff หรือ gate ที่ไม่ผ่าน ทั้งแอปคือการรันหนึ่งครั้งต่อหนึ่งยูนิต คุณจึงหยุดหลังครั้งไหนก็ได้
+
+**โมเดลราคาถูกสำหรับแผน โมเดลเก่งสำหรับการพอร์ต** แผนไม่ต้องใช้โมเดล สำหรับการพอร์ต ส่งคำสั่งเอเจนต์อะไรก็ได้: `oxidise go --agent "claude --model <model>" -- <workload>`
+
+**เอเจนต์** `oxidise setup` เพิ่มเข้าไปใน Claude Code, Codex, Cursor, Gemini CLI และ OpenCode ไคลเอนต์ MCP อื่นใดก็รัน `oxidise mcp` ได้ และสกิลยังติดตั้งแยกได้ด้วย `npx skills add Team-Chappal/oxidise` (ดู[การติดตั้ง](install.md))
+
+## Shopify ทำอย่างไร
+
+Shopify เขียน Storefront Renderer ใหม่จาก Ruby เป็น Rust ในเวลาประมาณ 90 วัน ทันช่วง Black Friday โดยให้เอเจนต์เขียน Rust และใช้ตัวอย่างพฤติกรรมของ Ruby ที่บันทึกไว้ (พวกเขาเรียกว่า spec) ตัดสินทุกการเปลี่ยนแปลง: [90 days to Black Friday](https://shopify.engineering/rust) (Logan Martel, ธันวาคม 2026) ตัวเลขตามบทความ:
+
+- spec ผ่าน 20 ตัวในวันแรก และมากกว่า 34,000 ตัวในตอนท้าย
+- merge PR เกือบ 20,000 รายการก่อน Black Friday
+- ใช้ CPU ครึ่งหนึ่งและเวลาตอบสนองมัธยฐานครึ่งหนึ่งของ Ruby โดยเวลาตอบสนองมัธยฐานของเซิร์ฟเวอร์ลดลง 48%
+- รับ request ประมาณ 350,000 ล้านครั้งในห้าวันของ Black Friday และ Cyber Monday โดยไม่มี incident แม้แต่ครั้งเดียว
+
+Shopify ไม่ได้ใช้ Oxidise แต่เป็นแนวทางเดียวกันที่จัดมาให้ใช้กับแอปของคุณ: case ที่บันทึกไว้คือ spec, `diff`, `gate` และ `app replay` ตัดสินทุกการเปลี่ยนแปลงบนเครื่อง, `fuzz --keep`, `shadow` และ `app shadow --keep` หา case ที่ไม่มีใครเขียน และ front door ย้ายทีละยูนิตพร้อม kill switch สิ่งที่บทความของพวกเขาสอน และคำสั่งไหนทำส่วนไหน: [คู่มือ porting](porting-guide.md) และ [rollout](rollout.md)
+
+## ภาษา
+
+| ภาษา | สถานะ | ตรวจกับ |
+| --- | --- | --- |
+| TypeScript/JavaScript | ยืนยันแล้ว | ESLint, Prettier, json-server, Fuse.js, vercel/ms, Maskito |
+| Python | ยืนยันแล้ว | `colorsys` ของ CPython (2,400/2,400 เคส) |
+| Go | ยืนยันแล้ว | `path` ของ Go (2,642/2,642) |
+| Ruby | ยืนยันแล้ว | `shellwords` จาก Ruby 3.3 (1,617/1,617) |
+| Java | ยืนยันแล้ว | JDK 21 ผ่าน facade (4,492/4,492) |
+| C | ยืนยันแล้ว | libavutil ของ ffmpeg, glibc |
+| C# | ยืนยันแล้ว | Google.Protobuf (2,941/2,941) |
+| PHP | ยืนยันแล้ว | PEAR `XML_Util` (1,838/1,838) |
+| Kotlin | ทดสอบแล้ว | fixture ของรีโปนี้; Android บนทีวีหนึ่งเครื่อง ตรงกัน 279 จาก 291 เคส อีก 12 เคสยังไม่ได้ตรวจสอบ |
+| PowerShell | ทดสอบแล้ว | fixture ของรีโปนี้ |
+| Swift | ทดสอบแล้ว | fixture ของรีโปนี้ |
+
+**ยืนยันแล้ว** หมายถึงพอร์ตครบทั้งกระบวนการบนโค้ดจริงที่คนอื่นเขียน ส่วน **ทดสอบแล้ว** หมายถึงครอบคลุมด้วยเทสต์ของรีโปนี้บน fixture ทุกการรัน พร้อมวันที่และวิธีตรวจ: [STATUS.md](STATUS.md)
+
+## คำสั่ง
+
+| คำสั่ง | ทำอะไร |
+| --- | --- |
+| `oxidise go -- <workload>` | โปรไฟล์ สร้างบริดจ์ให้ฟังก์ชันที่ร้อนที่สุด บันทึก ส่งงานพอร์ตให้เอเจนต์ของคุณ รัน gate แล้วเปิดใช้ |
+| `oxidise analyze <repo>` | แผนย้ายที่จัดลำดับแล้ว: ยูนิต ความพร้อม ความเสี่ยง dependency |
+| `oxidise profile <repo> -- <workload>` | ส่วนไหนร้อนภายใต้งานจริง และอะไรควรพอร์ตหรือรวมเป็นชุด |
+| `oxidise bridge <repo> <unit>` | crate ของ Rust พร้อม binding สำหรับหนึ่งยูนิต และ stub ใน `src/port.rs` |
+| `oxidise record <crate>` | บันทึกสิ่งที่ต้นฉบับคืนค่า โยนออกมา และพิมพ์ออกมา (`--inputs`, `--from-tests`, `--pin-clock`) |
+| `oxidise explore <crate>` | ทุกสถานะที่คลาสไปถึง แต่ละสถานะด้วยลำดับการเรียกที่สั้นที่สุด (`--dot` วาดกราฟ) |
+| `oxidise diff <crate>` | รันทุกเคสที่บันทึกไว้ซ้ำกับโมดูล Rust |
+| `oxidise bench <crate>` | จับเวลาต้นฉบับและ Rust บนเคสที่บันทึกไว้ รวมบริดจ์ด้วย |
+| `oxidise fuzz <crate>` | อินพุตใหม่ผ่านทั้งสองฝั่ง: สิ่งที่การบันทึกไม่ได้ครอบคลุม |
+| `oxidise gate <crate>` | นิยามของคำว่าเสร็จ |
+| `oxidise selftest` | วางพอร์ตที่ผิดไว้ในโฟลเดอร์ชั่วคราวและตรวจว่า `diff` และ `gate` ปฏิเสธทุกตัว |
+| `oxidise enable` / `disable <crate>` | สลับผู้เรียกไปใช้ Rust หรือสลับกลับ |
+| `oxidise report <crate>` | `REPORT.md` และการ์ดสำหรับ pull request |
+| `oxidise app record` / `front-door` / `wire` / `replay` / `lift` / `drift` | พอร์ตทั้ง CLI หรือทั้งเซิร์ฟเวอร์ |
+| `oxidise obligations <repo>` | สิ่งที่ต้นฉบับมีให้ และเมื่อใช้ `--check` จะบอกว่าอะไรยังขวาง `app lift` อยู่ |
+| `oxidise result <id>` | อ่านบางส่วนของผลลัพธ์ที่ใหญ่เกินกว่าจะให้ทั้งหมด (`--detail summary` หรือ `auto` เก็บไว้) ด้วย JSON pointer, `--match` และเป็นหน้า |
+| `oxidise rules <repo> --add "<rule>"` | พฤติกรรมที่คุณแก้ไว้ ถูกเก็บไว้ในการพอร์ตทุกครั้งหลังจากนั้น |
+| `oxidise map <repo>` | ทุกยูนิต พร้อม crate เคส และ diff ล่าสุด |
+| `oxidise cases <crate>` | ต่อฟังก์ชัน: จำนวนเคส สัดส่วนที่โยนข้อผิดพลาด ข้อผิดพลาดที่พบบ่อย; `--stats` เพิ่มชนิดของค่าต่ออาร์กิวเมนต์และผลลัพธ์; `--minimize` แสดงเคสที่ไม่ได้เพิ่มอะไรใหม่ |
+| `oxidise log <repo>` | ทุกการเปิดหรือปิด และผลของ wire, lift และ gate ทุกครั้ง จาก `rust/audit.jsonl` |
+| `oxidise setup` / `doctor` / `mcp` | ติดตั้งให้เอเจนต์ ตรวจรันไทม์ เซิร์ฟเวอร์ MCP |
+
+## สัญญาอนุญาต
+
+[MIT](../LICENSE-MIT) © Oxidise contributors โค้ดที่พอร์ตและโค้ดที่สร้างขึ้นในคลังของคุณเป็นกรรมสิทธิ์ของคุณทั้งหมด
